@@ -1,0 +1,69 @@
+## .NET build artifacts
+bin/
+obj/
+out/
+publish/
+
+## Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+rider.project.model.nuget.info
+rider.project.restore.info
+
+## NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.assets.json
+project.packagespec.json
+*.nuget.props
+*.nuget.targets
+*.nuget.dgspec.json
+*.nuget.g.props
+*.nuget.g.targets
+
+## Test results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+## Rider/ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+## Environment / secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+appsettings.Local.json
+*.pfx
+*.pem
+
+## Docker
+docker-compose.override.yml
+*.log
+
+## OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+## Marten/EF migrations scratch (if you generate local-only sql dumps)
+*.sql.bak
+
+## JetBrains Rider run configs (optional — remove if you want to share these)
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf

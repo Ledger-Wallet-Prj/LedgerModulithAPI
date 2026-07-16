@@ -1,0 +1,27 @@
+services:
+  host:
+    build:
+      context: .
+      dockerfile: src/Host/Dockerfile
+    image: ledgerapi/host:latest
+    container_name: ledger-host
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__Postgres=Host=postgres;Port=5432;Database=ledger;Username=ledger;Password=ledger_pw
+      - Elasticsearch__Url=http://elasticsearch:9200
+    depends_on:
+      postgres:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - ledger-net
+    
+    
+networks:
+  ledger-net:
+    driver: bridge
