@@ -1,0 +1,42 @@
+using Figgle;
+using BuildingBlocks.Jwt;
+using BuildingBlocks.OpenApi;
+using BuildingBlocks.Web;
+
+namespace Host.Extensions;
+
+/// <summary>
+/// Contains extension methods used to configure shared application infrastructure.
+/// </summary>
+public static class SharedInfrastructureExtensions
+{
+    public static WebApplicationBuilder AddSharedInfrastructure(this WebApplicationBuilder builder)
+    {
+        AppOptions appOptions = builder.Services.GetOptions<AppOptions>(nameof(AppOptions));
+        Console.WriteLine(FiggleFonts.Doom.Render(appOptions.Name));
+
+        builder.Services.AddJwt();
+
+        // builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
+        // builder.Services.AddTransient<AuthHeaderHandler>();
+
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddAspnetOpenApi();
+        builder.Services.AddHttpContextAccessor();
+
+        // builder.Services.AddProblemDetails();
+
+        return builder;
+    }
+
+    public static WebApplication UserSharedInfrastructure(this WebApplication app)
+    {
+        AppOptions appOptions = app.Configuration.GetOptions<AppOptions>(nameof(AppOptions));
+
+        app.MapGet("/", x => x.Response.WriteAsync(appOptions.Name));
+
+        if (app.Environment.IsDevelopment()) app.UseAspnetOpenApi();
+
+        return app;
+    }
+}
