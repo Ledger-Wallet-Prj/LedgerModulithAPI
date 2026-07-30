@@ -1,4 +1,4 @@
-using Figgle;
+using Figgle.Fonts;
 using BuildingBlocks.Jwt;
 using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;

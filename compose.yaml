@@ -8,20 +8,34 @@ services:
     ports:
       - "8080:8080"
       - "8081:8081"
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Docker
-      - ASPNETCORE_URLS=http://+:8080
-      - ConnectionStrings__Postgres=Host=postgres;Port=5432;Database=ledger;Username=ledger;Password=ledger_pw
-      - Elasticsearch__Url=http://elasticsearch:9200
+    env_file:
+      - .env.dev
     depends_on:
-      postgres:
-        condition: service_healthy
-      elasticsearch:
+      postgres_identity_write_db:
         condition: service_healthy
     networks:
       - ledger-net
-    
-    
+
+  postgres_identity_write_db:
+    image: postgres:16
+    container_name: ledger-postgres
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env.dev
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity_user -d identity_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ledger-net
+
+volumes:
+  pgdata:
+
 networks:
   ledger-net:
     driver: bridge
