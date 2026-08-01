@@ -1,11 +1,11 @@
 using BuildingBlocks.Core.Model;
+using Microsoft.AspNetCore.Identity;
 
 namespace Identity.Identity.Models;
 
-public sealed record User : Entity<Guid>
+public sealed class User : IdentityUser<Guid>, IVersion
 {
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
-    public required string Username { get; set; }
-    public required string Email { get; set; }
+    public long Version { get; set; }
 }

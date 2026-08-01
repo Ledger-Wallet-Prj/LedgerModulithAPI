@@ -1,6 +1,7 @@
 using BuildingBlocks.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 namespace BuildingBlocks.Jwt;
@@ -36,13 +37,11 @@ public sealed class JwtOptions
 /// </summary>
 public static class JwtExtensions
 {
-    public static IServiceCollection AddJwt(this IServiceCollection services)
+    public static IServiceCollection AddJwt(this IServiceCollection services, IConfiguration configuration)
     {
         // Bind Jwt settings from configuration
-        JwtOptions jwtOptions = services.GetOptions<JwtOptions>(nameof(Jwt)); 
+        JwtOptions jwtOptions = configuration.GetOptions<JwtOptions>(nameof(Jwt));
         
-        Console.WriteLine($"Authority: {jwtOptions.Authority} Audience: {jwtOptions.Audience} Metadata: {jwtOptions.RequireHttpsMetadata}");
-
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {

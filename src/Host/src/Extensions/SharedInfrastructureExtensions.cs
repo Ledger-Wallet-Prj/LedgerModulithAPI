@@ -12,12 +12,12 @@ public static class SharedInfrastructureExtensions
 {
     public static WebApplicationBuilder AddSharedInfrastructure(this WebApplicationBuilder builder)
     {
-        AppOptions appOptions = builder.Services.GetOptions<AppOptions>(nameof(AppOptions));
+        AppOptions appOptions = builder.Configuration.GetOptions<AppOptions>(nameof(AppOptions));
         Console.WriteLine(FiggleFonts.Doom.Render(appOptions.Name));
 
-        builder.Services.AddJwt();
+        builder.Services.AddJwt(builder.Configuration);
 
-        // builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
+        builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
         // builder.Services.AddTransient<AuthHeaderHandler>();
 
         builder.Services.AddEndpointsApiExplorer();

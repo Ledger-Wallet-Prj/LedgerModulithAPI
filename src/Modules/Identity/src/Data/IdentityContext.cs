@@ -2,24 +2,27 @@ using System.Reflection;
 using BuildingBlocks.Core.Model;
 using BuildingBlocks.EFCore;
 using Identity.Identity.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 
 namespace Identity.Data;
 
-public sealed class IdentityContext : AppDbContextBase
+public sealed class IdentityContext : IdentityDbContext<User, Role, Guid,
+    UserClaim, UserRole, UserLogin, RoleClaim, UserToken>, IDbContext
 {
     public IdentityContext(DbContextOptions<IdentityContext> options) : base(options)
     { }
     
-    public DbSet<User> Users => Set<User>();
-
     
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         base.OnModelCreating(builder);
     }
+    
+    public IExecutionStrategy CreateExecutionStrategy() => Database.CreateExecutionStrategy();
     
     
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

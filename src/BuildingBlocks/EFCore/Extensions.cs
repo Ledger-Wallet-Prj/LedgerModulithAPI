@@ -17,6 +17,7 @@ public static class Extensions
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionName);
 
+        // Enable legacy timestamp behavior for PostgreSQL compatibility.
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
         
         builder.Services.AddValidateOptions<PostgresOptions>();
@@ -24,7 +25,7 @@ public static class Extensions
         builder.Services.AddDbContext<TContext>(
             (options) =>
             {
-                var postgresOptions = builder.Configuration
+                PostgresOptions? postgresOptions = builder.Configuration
                     .GetSection(nameof(PostgresOptions))
                     .Get<PostgresOptions>();
 
@@ -44,54 +45,61 @@ public static class Extensions
                         }
                     )
                     .UseSnakeCaseNamingConvention();
-
+                
+                // Ignore EF warning when migrations are intentionally pending.
                 options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
             }
         );
 
-        // builder.Services.AddScoped<ISeedManager, SeedManager>();
+        builder.Services.AddScoped<ISeedManager, SeedManager>();
         builder.Services.AddScoped<IDbContext>(sp => sp.GetRequiredService<TContext>());
         
         return builder.Services;
     }
     
+    
+    
+    /// <summary>
+    /// Applies pending migrations and executes data seeders.
+    /// </summary>
     public static IApplicationBuilder UseMigration<TContext>(this IApplicationBuilder app)
         where TContext : DbContext, IDbContext
     {
         MigrateAsync<TContext>(app.ApplicationServices).GetAwaiter().GetResult();
-
-        // SeedAsync(app.ApplicationServices).GetAwaiter().GetResult();
+        SeedAsync(app.ApplicationServices).GetAwaiter().GetResult();
 
         return app;
     }
     
+    
+    /// <summary>
+    /// Applies all pending EF Core migrations.
+    /// </summary>
     private static async Task MigrateAsync<TContext>(IServiceProvider serviceProvider)
         where TContext : DbContext, IDbContext
     {
         await using var scope = serviceProvider.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<TContext>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<TContext>>();
+        TContext context = scope.ServiceProvider.GetRequiredService<TContext>();
+        ILogger<TContext> logger = scope.ServiceProvider.GetRequiredService<ILogger<TContext>>();
 
-        IEnumerable<string> pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+        string[] pending = (await context.Database.GetPendingMigrationsAsync()).ToArray();
+        logger.LogInformation("{Count} pending migrations found for {Context}.", pending.Length, typeof(TContext).Name);
 
-        string[] migrations = pendingMigrations as string[] ?? pendingMigrations.ToArray();
+        // Safe to call even when no migrations exist.
+        await context.Database.MigrateAsync(); 
+        logger.LogInformation("Migrations applied successfully for {Context}.", typeof(TContext).Name);
         
-        if (migrations.Any())
-        {
-            logger.LogInformation("Applying {Count} pending migrations...", migrations.Count());
-
-            await context.Database.MigrateAsync();
-            logger.LogInformation("Migrations applied successfully.");
-        }
     }
 
-    // private static async Task SeedAsync(IServiceProvider serviceProvider)
-    // {
-    //     await using var scope = serviceProvider.CreateAsyncScope();
-    //
-    //     var seedersManager = scope.ServiceProvider.GetRequiredService<ISeedManager>();
-    //
-    //     await seedersManager.ExecuteSeedAsync();
-    // }
+    /// <summary>
+    /// Executes all registered production seeders.
+    /// </summary>
+    private static async Task SeedAsync(IServiceProvider serviceProvider)
+    {
+        await using var scope = serviceProvider.CreateAsyncScope();
+        ISeedManager seedersManager = scope.ServiceProvider.GetRequiredService<ISeedManager>();
+    
+        await seedersManager.ExecuteSeedAsync();
+    }
     
 }
