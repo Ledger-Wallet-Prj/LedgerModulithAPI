@@ -13,7 +13,7 @@ namespace BuildingBlocks.OpenApi;
 ///
 /// These definitions allow Scalar UI to display authentication inputs.
 /// </summary>
-public class SecuritySchemeDocumentTransformer : IOpenApiDocumentTransformer
+internal sealed class SecuritySchemeDocumentTransformer : IOpenApiDocumentTransformer
 {
     public Task TransformAsync(
         OpenApiDocument document,

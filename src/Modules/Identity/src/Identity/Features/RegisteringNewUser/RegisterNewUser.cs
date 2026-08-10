@@ -1,7 +1,7 @@
+using BuildingBlocks.Authorization;
 using BuildingBlocks.Core.CQRS.Command;
 using BuildingBlocks.Web;
 using FluentValidation;
-using Identity.Identity.Constants;
 using Identity.Identity.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -108,7 +108,7 @@ internal class RegisterNewUserHandler : ICommandHandler<RegisterNewUser, Registe
         if (identityResult.Succeeded == false)
             throw new Exception(string.Join(',', identityResult.Errors.Select(e => e.Description)));
         
-        IdentityResult roleResult = await _userManager.AddToRoleAsync(applicationUser, IdentityConstant.Role.User);
+        IdentityResult roleResult = await _userManager.AddToRoleAsync(applicationUser, AppRoles.Customer);
         if (roleResult.Succeeded == false)
             throw new Exception(string.Join(',', roleResult.Errors.Select(e => e.Description)));
         

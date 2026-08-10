@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using BuildingBlocks.Authorization;
 using BuildingBlocks.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,11 +14,13 @@ public sealed class JwtOptions
     /// <summary>
     /// Identity provider URL responsible for issuing tokens (IdentityServer,Keycloak).
     /// </summary>
+    [Required]
     public string Authority { get; set; } = string.Empty;
     
     /// <summary>
     /// Expected JWT audience.
     /// </summary>
+    [Required]
     public string Audience { get; set; } = string.Empty;
     
     /// <summary>
@@ -68,8 +72,9 @@ public static class JwtExtensions
                 // Preserve ALL claims from the token (including "sub")
                 options.MapInboundClaims = false;
             });
-
-        services.AddAuthorization(options => { });
+        
+        // Registers all named policies from the authorization matrix
+        services.AddWalletAuthorizationPolicies();
         
         return services;
     }

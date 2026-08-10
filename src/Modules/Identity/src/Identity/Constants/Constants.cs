@@ -12,13 +12,3 @@ public static class Constants
         public const string LedgerModularMonolith = "ledger-modular-monolith";
     }
 }
-
-
-public static class IdentityConstant
-{
-    public static class Role
-    {
-        public const string Admin = "admin";
-        public const string User = "user";
-    }
-}

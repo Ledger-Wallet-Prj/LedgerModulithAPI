@@ -1,5 +1,5 @@
+using BuildingBlocks.Authorization;
 using BuildingBlocks.EFCore;
-using Identity.Identity.Constants;
 using Identity.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,11 +43,13 @@ public class IdentityDataSeeder : IDataSeeder
 
     private async Task SeedRoles()
     {
-        if (await _roleManager.RoleExistsAsync(IdentityConstant.Role.Admin) == false)
-            await _roleManager.CreateAsync(new Role { Name = IdentityConstant.Role.Admin });
-
-        if (await _roleManager.RoleExistsAsync(IdentityConstant.Role.User) == false)
-            await _roleManager.CreateAsync(new Role { Name = IdentityConstant.Role.User });
+        // Seeds every role from the authorization matrix
+        // Customer, Agent, Merchant, SystemAdmin, SupportAgent, OperationsManager, KycChecker, RiskOfficer
+        foreach (string roleName in AppRoles.All)
+        {
+            if (!await _roleManager.RoleExistsAsync(roleName))
+                await _roleManager.CreateAsync(new Role { Name = roleName });
+        }
     }
 
     private async Task SeedAdminUser()
@@ -72,7 +74,7 @@ public class IdentityDataSeeder : IDataSeeder
         if (!result.Succeeded)
             throw new InvalidOperationException(string.Join(", ", result.Errors.Select(x => x.Description)));
         
-        await _userManager.AddToRoleAsync(admin, IdentityConstant.Role.Admin);
+        await _userManager.AddToRoleAsync(admin, AppRoles.SystemAdmin);
     }
 
     private async Task SeedUsers()
@@ -81,14 +83,14 @@ public class IdentityDataSeeder : IDataSeeder
         {
             IdentityResult result = await _userManager.CreateAsync(InitialData.Users.First(), "User@1234");
             if (result.Succeeded)
-                await _userManager.AddToRoleAsync(InitialData.Users.First(), IdentityConstant.Role.User);
+                await _userManager.AddToRoleAsync(InitialData.Users.First(), AppRoles.Customer);
         }
 
         if (await _userManager.FindByNameAsync("samh2") == null)
         {
             IdentityResult result = await _userManager.CreateAsync(InitialData.Users.Last(), "User@1234");
             if (result.Succeeded)
-                await _userManager.AddToRoleAsync(InitialData.Users.Last(), IdentityConstant.Role.User);
+                await _userManager.AddToRoleAsync(InitialData.Users.Last(), AppRoles.Customer);
         }
     }
 }

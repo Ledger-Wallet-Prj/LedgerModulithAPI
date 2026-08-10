@@ -1,6 +1,6 @@
 namespace BuildingBlocks.Web;
 
-public class AppOptions
+public sealed class AppOptions
 {
     public string Name { get; set; } = string.Empty;
 }
