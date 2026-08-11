@@ -2,6 +2,7 @@ using BuildingBlocks.Web;
 using Identity.Configurations;
 using Identity.Data;
 using Identity.Identity.Models;
+using Identity.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -57,7 +58,8 @@ public static class IdentityServerExtensions
             .AddInMemoryApiScopes(Config.ApiScopes)
             .AddInMemoryClients(Config.Clients)
             .AddAspNetIdentity<User>()
-            .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>();
+            .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
+            .AddProfileService<AppProfileService>();
         
         identityServerBuilder.AddDeveloperSigningCredential();
 

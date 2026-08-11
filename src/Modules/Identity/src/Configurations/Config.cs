@@ -1,3 +1,4 @@
+using BuildingBlocks.Authorization;
 using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 using Identity.Identity.Constants;
@@ -19,7 +20,7 @@ public static class Config
         new IdentityResource(
             name: Constants.StandardScopes.Roles,
             displayName: "User roles",
-            userClaims: ["role"])
+            userClaims: [ AppClaimTypes.Role ])
     ];
 
     /// <summary>
@@ -40,15 +41,18 @@ public static class Config
     [
         new(Constants.StandardScopes.LedgerModularMonolith)
         {
-            Scopes = { Constants.StandardScopes.LedgerModularMonolith }
+            Scopes = { Constants.StandardScopes.LedgerModularMonolith },
+            UserClaims = { AppClaimTypes.Role, "name" }
         },
         new(Constants.StandardScopes.IdentityApi)
         {
-            Scopes = { Constants.StandardScopes.IdentityApi }
+            Scopes = { Constants.StandardScopes.IdentityApi },
+            UserClaims = { AppClaimTypes.Role, "name" }
         },
         new(Constants.StandardScopes.WalletApi)
         {
-            Scopes = { Constants.StandardScopes.WalletApi }
+            Scopes = { Constants.StandardScopes.WalletApi },
+            UserClaims = { AppClaimTypes.Role, "name" }
         }
     ];
 
@@ -59,7 +63,8 @@ public static class Config
     [
         new()
         {
-            ClientId = "client",
+            ClientId = "ledger_api_client",
+            ClientName = "Ledger API Client",
 
             // Uses Resource Owner Password Credentials grant.
             AllowedGrantTypes = GrantTypes.ResourceOwnerPassword,

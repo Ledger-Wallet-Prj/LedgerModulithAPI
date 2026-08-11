@@ -6,9 +6,9 @@ public static class Constants
     {
         public const string Roles = "roles";
         
-        public const string IdentityApi = "identity-api";
-        public const string WalletApi = "wallet-api";
+        public const string IdentityApi = "identity_api";
+        public const string WalletApi = "wallet_api";
         
-        public const string LedgerModularMonolith = "ledger-modular-monolith";
+        public const string LedgerModularMonolith = "ledger_modular_monolith";
     }
 }

@@ -11,6 +11,8 @@ public static class AppClaimTypes
 
     /// <summary>User email address.</summary>
     public const string Email = "email";
+    
+    public const string Role = "role";
 
     /// <summary>Associated primary wallet stream GUID.</summary>
     public const string WalletId = "wallet_id";
