@@ -1,3 +1,4 @@
+using BuildingBlocks.Authorization;
 using Figgle.Fonts;
 using BuildingBlocks.Jwt;
 using BuildingBlocks.OpenApi;
@@ -15,7 +16,8 @@ public static class SharedInfrastructureExtensions
         AppOptions appOptions = builder.Configuration.GetOptions<AppOptions>(nameof(AppOptions));
         Console.WriteLine(FiggleFonts.Doom.Render(appOptions.Name));
 
-        builder.Services.AddJwt(builder.Configuration);
+        // builder.Services.AddJwt(builder.Configuration);
+        builder.Services.AddWalletAuthorizationPolicies();
 
         builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
         // builder.Services.AddTransient<AuthHeaderHandler>();

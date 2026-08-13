@@ -15,7 +15,17 @@ public sealed class IdentityContext : IdentityDbContext<User, Role, Guid,
     public IdentityContext(DbContextOptions<IdentityContext> options) : base(options)
     { }
     
+    public DbSet<UserDevice> UserDevices =>  Set<UserDevice>();
     
+    
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        // Register the entity sets needed by OpenIddict.
+        // Note: use the generic overload if you need to replace the default OpenIddict entities.
+        optionsBuilder.UseOpenIddict();
+        base.OnConfiguring(optionsBuilder);
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

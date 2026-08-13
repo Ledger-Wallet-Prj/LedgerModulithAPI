@@ -13,4 +13,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\BuildingBlocks.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenIddict.Validation.AspNetCore" Version="7.6.0" />
+    <PackageReference Include="OpenIddict.Validation.ServerIntegration" Version="7.6.0" />
+<!--    <PackageReference Include="OpenIddict.Validation.SystemNetHttp" Version="7.6.0" />-->
+  </ItemGroup>
 </Project>

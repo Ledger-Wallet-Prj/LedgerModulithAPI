@@ -3,7 +3,9 @@ using BuildingBlocks.EFCore;
 using Identity.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using OpenIddict.Abstractions;
 
 namespace Identity.Data.Seed;
 
@@ -15,18 +17,21 @@ public class IdentityDataSeeder : IDataSeeder
     private readonly RoleManager<Role> _roleManager;
     private readonly IdentityContext _identityContext;
     private readonly AdminOptions _adminOptions;
+    private readonly IOpenIddictApplicationManager _appManager;   
 
     public IdentityDataSeeder(
         UserManager<User> userManager,
         RoleManager<Role> roleManager,
         IdentityContext identityContext,
-        IOptions<AdminOptions> adminOptions
+        IOptions<AdminOptions> adminOptions,
+        IOpenIddictApplicationManager appManager
     )
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _identityContext = identityContext;
         _adminOptions = adminOptions.Value;
+        _appManager = appManager;
     }
 
     public async Task SeedAllAsync()
@@ -38,6 +43,7 @@ public class IdentityDataSeeder : IDataSeeder
             await SeedRoles();
             await SeedAdminUser();
             await SeedUsers();
+            await SeedOpenIddictApplications();
         }
     }
 
@@ -91,6 +97,45 @@ public class IdentityDataSeeder : IDataSeeder
             IdentityResult result = await _userManager.CreateAsync(InitialData.Users.Last(), "User@1234");
             if (result.Succeeded)
                 await _userManager.AddToRoleAsync(InitialData.Users.Last(), AppRoles.Customer);
+        }
+    }
+    
+    public async Task SeedOpenIddictApplications()
+    {
+        if (await _appManager.FindByClientIdAsync("ledger_api_client") is null)
+        {
+            await _appManager.CreateAsync(new OpenIddictApplicationDescriptor
+            {
+                ClientId = "ledger_api_client",
+                ClientSecret = "secret", // move to config/secret store for real deployments
+                DisplayName = "Ledger API Client",
+                Permissions =
+                {
+                    OpenIddictConstants.Permissions.Endpoints.Token,
+                    OpenIddictConstants.Permissions.GrantTypes.Password,
+                    OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
+                    OpenIddictConstants.Permissions.Scopes.Email,
+                    OpenIddictConstants.Permissions.Scopes.Profile,
+                    OpenIddictConstants.Permissions.Scopes.Roles,
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "identity_api",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "wallet_api",
+                    OpenIddictConstants.Permissions.Prefixes.Scope + "ledger_modular_monolith",
+                }
+            });
+        }
+        
+        if (await _appManager.FindByClientIdAsync("wallet_resource") is null)
+        {
+            await _appManager.CreateAsync(new OpenIddictApplicationDescriptor
+            {
+                ClientId = "wallet_resource",
+                ClientSecret = "wallet_secret",
+                DisplayName = "Wallet Resource Server",
+                Permissions =
+                {
+                    OpenIddictConstants.Permissions.Endpoints.Introspection
+                }
+            });
         }
     }
 }

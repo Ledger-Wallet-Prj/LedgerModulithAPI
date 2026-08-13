@@ -27,14 +27,13 @@ public static class InfrastructureExtensions
         
         builder.Services.AddScoped<RegisterNewUserHandler>();
         
-        builder.AddCustomIdentityServer();
+        builder.AddCustomOpenIddict();
 
         return builder;
     }
 
     public static WebApplication UseIdentityModules(this WebApplication app)
     {
-        app.UseIdentityServer();
         app.UseMigration<IdentityContext>();
         
         return app;

@@ -63,7 +63,6 @@ public static class JwtExtensions
                     ValidAudiences = [jwtOptions.Audience],
                     ValidateLifetime = true,
                     ClockSkew = TimeSpan.FromSeconds(2), // Reduce default clock skew
-                    // For IdentityServer4/Duende, we should also validate the signing key
                     ValidateIssuerSigningKey = true,
                     NameClaimType = "name", // Map "name" claim to User.Identity.Name
                     RoleClaimType = AppClaimTypes.Role, // Map "role" claim to User.IsInRole()

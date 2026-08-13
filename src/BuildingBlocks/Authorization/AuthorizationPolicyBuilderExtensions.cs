@@ -33,19 +33,10 @@ internal static class AuthorizationPolicyBuilderExtensions
 
     /// <summary>Requires a specific Authentication Method Reference in the session "amr" claim.</summary>
     internal static AuthorizationPolicyBuilder RequireAmr(this AuthorizationPolicyBuilder builder, AmrMethod method)
-        => builder.RequireClaim(AppClaimTypes.Amr, ToAmrFormat(method));
+        => builder.RequireClaim(AppClaimTypes.Amr, AmrMethods.ToClaimValue(method));
 
     /// <summary>Requires Multi-Factor Authentication in the session amr claim.</summary>
     internal static AuthorizationPolicyBuilder RequireMfa(this AuthorizationPolicyBuilder builder)
         => builder.RequireAmr(AmrMethod.Mfa);
-
-    /// <summary>Convert Amr Enums to string.</summary>
-    private static string ToAmrFormat(AmrMethod method) => method switch
-    {
-        AmrMethod.Password => "pwd",
-        AmrMethod.Mpin => "m_pin",
-        AmrMethod.Otp => "otp",
-        AmrMethod.Mfa => "mfa",
-        _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
-    };
+    
 }

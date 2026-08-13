@@ -5,6 +5,7 @@ using Host.Extensions;
 using BuildingBlocks.Web;
 
 using Identity.Extensions;
+using OpenIddict.Validation.AspNetCore;
 using Wallet.Extensions;
 
 
@@ -15,12 +16,16 @@ builder.AddSharedInfrastructure();
 builder.AddIdentityModules();
 builder.AddWalletModules();
 
-builder.Services.Configure<AuthenticationOptions>(options =>
+// builder.Services.Configure<AuthenticationOptions>(options =>
+// {
+//     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+//     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+// });
+builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
 });
-
 
 var app = builder.Build();
 
