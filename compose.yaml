@@ -1,13 +1,12 @@
 services:
-  host:
+  ledger_host:
     build:
       context: .
       dockerfile: src/Host/Dockerfile
-    image: ledgerapi/host:latest
     container_name: ledger-host
     ports:
-      - "8080:8080"
-      - "8081:8081"
+      - "8082:8080"
+      - "8083:8081"
     env_file:
       - .env.dev
     depends_on:
@@ -15,12 +14,13 @@ services:
         condition: service_healthy
     networks:
       - ledger-net
+      - auth-network
 
   postgres_identity_write_db:
     image: docker.io/library/postgres:16
     container_name: ledger-postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     env_file:
       - .env.dev
     volumes:
@@ -39,3 +39,6 @@ volumes:
 networks:
   ledger-net:
     driver: bridge
+  auth-network:
+    external: true
+    name: authserver_auth-network

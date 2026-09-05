@@ -1,6 +1,5 @@
 using BuildingBlocks.Authorization;
 using Figgle.Fonts;
-using BuildingBlocks.Jwt;
 using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;
 
@@ -35,7 +34,7 @@ public static class SharedInfrastructureExtensions
     {
         AppOptions appOptions = app.Configuration.GetOptions<AppOptions>(nameof(AppOptions));
 
-        app.MapGet("/", x => x.Response.WriteAsync(appOptions.Name));
+        app.MapGet("/", x => x.Response.WriteAsync(FiggleFonts.Doom.Render(appOptions.Name)));
 
         if (app.Environment.IsDevelopment()) app.UseAspnetOpenApi();
 
