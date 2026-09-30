@@ -1,3 +1,3 @@
 namespace Wallet;
 
-internal class WalletRoot;
+public class WalletRoot;

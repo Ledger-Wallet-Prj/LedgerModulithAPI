@@ -11,34 +11,34 @@ namespace BuildingBlocks.EFCore;
 public static class Extensions
 {
     public static IServiceCollection AddCustomDbContext<TContext>(
-        this WebApplicationBuilder builder,
-        string? connectionName
-    ) where TContext : DbContext, IDbContext
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string? databaseName) where TContext : DbContext, IDbContext
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(databaseName);
 
         // Enable legacy timestamp behavior for PostgreSQL compatibility.
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
         
-        builder.Services.AddValidateOptions<PostgresOptions>();
+        PostgresOptions postgresOptions = configuration.GetOptions<PostgresOptions>(nameof(PostgresOptions));
         
-        builder.Services.AddDbContext<TContext>(
-            (options) =>
+        PostgresDatabaseOptions databaseOptions =
+            databaseName switch
             {
-                PostgresOptions? postgresOptions = builder.Configuration
-                    .GetSection(nameof(PostgresOptions))
-                    .Get<PostgresOptions>();
-
-                if (postgresOptions is null
-                    || !postgresOptions.ConnectionString.TryGetValue(connectionName, out var connectionString)
-                    || string.IsNullOrWhiteSpace(connectionString))
-                {
-                    throw new ArgumentException($"Connection string '{connectionName}' not found.");
-                }
-
-                options
-                    .UseNpgsql(
-                        connectionString,
+                nameof(PostgresOptions.Identity) => postgresOptions.Identity,
+                nameof(PostgresOptions.Wallet) => postgresOptions.Wallet,
+                _ => throw new ArgumentException($"PostgreSQL database '{databaseName}' is not configured.")
+            };
+        
+        if (string.IsNullOrWhiteSpace(databaseOptions.ConnectionString))
+            throw new ArgumentException($"Connection string for '{databaseName}' was not found.");
+        
+        services.AddValidateOptions<PostgresOptions>();
+        
+        services.AddDbContext<TContext>(options =>
+            {
+                options.UseNpgsql(
+                        databaseOptions.ConnectionString,
                         dbOptions =>
                         {
                             dbOptions.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name);
@@ -51,10 +51,10 @@ public static class Extensions
             }
         );
 
-        builder.Services.AddScoped<ISeedManager, SeedManager>();
-        builder.Services.AddScoped<IDbContext>(sp => sp.GetRequiredService<TContext>());
+        services.AddScoped<ISeedManager, SeedManager>();
+        services.AddScoped<IDbContext>(sp => sp.GetRequiredService<TContext>());
         
-        return builder.Services;
+        return services;
     }
     
     

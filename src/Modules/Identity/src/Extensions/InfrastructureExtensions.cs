@@ -10,9 +10,11 @@ public static class InfrastructureExtensions
     {
         builder.AddMinimalEndpoints(assemblies: typeof(IdentityRoot).Assembly);
         builder.Services.AddValidatorsFromAssembly(typeof(IdentityRoot).Assembly);
-        
+
         builder.Services.AddKafkaAuthConsumer(builder.Configuration);
-        
+
+        builder.Services.AddIdentityEventStore(builder.Configuration);
+
         return builder;
     }
 
@@ -20,5 +22,4 @@ public static class InfrastructureExtensions
     {
         return app;
     }
-
 }

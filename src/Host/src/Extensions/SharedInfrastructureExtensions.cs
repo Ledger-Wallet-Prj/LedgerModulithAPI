@@ -1,7 +1,10 @@
 using BuildingBlocks.Authorization;
+using BuildingBlocks.Messaging;
 using Figgle.Fonts;
 using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;
+using Identity;
+using Wallet;
 
 namespace Host.Extensions;
 
@@ -24,6 +27,8 @@ public static class SharedInfrastructureExtensions
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddAspnetOpenApi();
         builder.Services.AddHttpContextAccessor();
+
+        builder.AddSharedWolverine(typeof(IdentityRoot).Assembly, typeof(WalletRoot).Assembly);
 
         // builder.Services.AddProblemDetails();
 

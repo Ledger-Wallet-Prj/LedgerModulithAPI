@@ -1,6 +1,21 @@
 namespace BuildingBlocks.EFCore;
 
-public class PostgresOptions
+/// <summary>
+/// Represents one PostgreSQL database configuration.
+/// </summary>
+public sealed class PostgresDatabaseOptions
 {
-    public Dictionary<string, string> ConnectionString { get; set; } = new();
+    public string ConnectionString { get; set; } = string.Empty;
+
+    public string DatabaseSchemaName { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Represents the whole PostgreSQL configuration.
+/// </summary>
+public sealed class PostgresOptions
+{
+    public PostgresDatabaseOptions Identity { get; set; } = new();
+
+    public PostgresDatabaseOptions Wallet { get; set; } = new();
 }

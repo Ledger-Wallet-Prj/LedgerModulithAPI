@@ -12,21 +12,44 @@ services:
     depends_on:
       postgres_identity_write_db:
         condition: service_healthy
+      postgres_wallet_write_db:
+        condition: service_healthy
     networks:
       - ledger-net
       - auth-network
-
+  
   postgres_identity_write_db:
     image: docker.io/library/postgres:16
-    container_name: ledger-postgres
+    container_name: ledger-postgres-identity
     ports:
       - "5433:5432"
-    env_file:
-      - .env.dev
+    environment:
+      POSTGRES_USER: identity_user
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: identity_db
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata_identity:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U identity_user -d identity_db"]
+      test: [ "CMD-SHELL", "pg_isready -U identity_user -d identity_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ledger-net
+
+  postgres_wallet_write_db:
+    image: docker.io/library/postgres:16
+    container_name: ledger-postgres-wallet
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: wallet_user
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: wallet_db
+    volumes:
+      - pgdata_wallet:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet_user -d wallet_db"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -34,7 +57,8 @@ services:
       - ledger-net
 
 volumes:
-  pgdata:
+  pgdata_identity:
+  pgdata_wallet:
 
 networks:
   ledger-net:
