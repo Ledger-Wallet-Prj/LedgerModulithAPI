@@ -1,7 +1,7 @@
-using Identity.Identity.Models.Write;
+using Ledger.Ledger.Models.Write;
 using Marten;
 
-namespace Identity.Identity.Features.Users;
+namespace Ledger.Ledger.Features.Users;
 
 public sealed record RegisterUserRequest(string Email, string DisplayName);
 public sealed record RegisterUser(string Email, string DisplayName);

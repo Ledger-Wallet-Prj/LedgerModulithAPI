@@ -1,14 +1,14 @@
 using BuildingBlocks.EFCore;
 using BuildingBlocks.Web;
-using Identity.Identity.Models.Write;
-using Identity.Identity.Projections;
 using JasperFx.Events.Projections;
+using Ledger.Ledger.Models.Write;
+using Ledger.Ledger.Projections;
 using Marten;
-using Wolverine.Marten;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Wolverine.Marten;
 
-namespace Identity.Extensions;
+namespace Ledger.Extensions;
 
 public static class IdentityEventStoreExtension
 {

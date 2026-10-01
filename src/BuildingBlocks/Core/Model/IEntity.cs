@@ -1,15 +1,31 @@
 namespace BuildingBlocks.Core.Model;
 
-public interface IEntity<T> : IEntity
+
+public interface IEntity<out T>
 {
-    public T Id { get; set; }
+    T Id { get; }
 }
 
-public interface IEntity : IVersion
+public interface IConcurrencyEntity
 {
-    public DateTime? CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? LastModified { get; set; }
-    public Guid? LastModifiedBy { get; set; }
-    public bool IsDeleted { get; set; }
+    long Version { get; set; }
+}
+
+public interface ICreatedEntity
+{
+    DateTimeOffset CreatedAt { get; set; }
+    Guid? CreatedBy { get; set; }
+}
+
+public interface IModifiedEntity
+{
+    DateTimeOffset? UpdatedAt { get; set; }
+    Guid? UpdatedBy { get; set; }
+}
+
+public interface ISoftDeletable
+{
+    bool IsDeleted { get; set; }
+    DateTimeOffset? DeletedAt { get; set; }
+    Guid? DeletedBy { get; set; }
 }

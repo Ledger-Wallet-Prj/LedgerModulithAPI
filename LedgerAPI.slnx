@@ -1,18 +1,22 @@
 <Solution>
     <Folder Name="/src/">
-        <Project Path="src/BuildingBlocks/BuildingBlocks.csproj"/>
+        <Project Path="src/BuildingBlocks/BuildingBlocks.csproj" />
     </Folder>
-    <Folder Name="/src/Host/"/>
+    <Folder Name="/src/Host/" />
     <Folder Name="/src/Host/src/">
-        <Project Path="src/Host/src/Host.csproj"/>
+        <Project Path="src/Host/src/Host.csproj" />
     </Folder>
-    <Folder Name="/src/Modules/"/>
-    <Folder Name="/src/Modules/Identity/"/>
+    <Folder Name="/src/Modules/" />
+    <Folder Name="/src/Modules/Identity/" />
     <Folder Name="/src/Modules/Identity/src/">
-        <Project Path="src/Modules/Identity/src/Identity.csproj"/>
+        <Project Path="src/Modules/Identity/src/Identity.csproj" />
     </Folder>
-    <Folder Name="/src/Modules/Wallet/"/>
+    <Folder Name="/src/Modules/Ledger/" />
+    <Folder Name="/src/Modules/Ledger/src/">
+        <Project Path="src/Modules/Ledger/src/Ledger.csproj" />
+    </Folder>
+    <Folder Name="/src/Modules/Wallet/" />
     <Folder Name="/src/Modules/Wallet/src/">
-        <Project Path="src/Modules/Wallet/src/Wallet.csproj"/>
+        <Project Path="src/Modules/Wallet/src/Wallet.csproj" />
     </Folder>
 </Solution>

@@ -1,9 +1,9 @@
-using Identity.Identity.Exceptions;
-using Identity.Identity.Models.Write;
 using JasperFx.Events;
+using Ledger.Ledger.Exceptions;
+using Ledger.Ledger.Models.Write;
 using Marten;
 
-namespace Identity.Identity.Features.Users;
+namespace Ledger.Ledger.Features.Users;
 
 public sealed record ChangeUserEmailRequest(string NewEmail);
 public sealed record ChangeUserEmail(Guid UserId, string NewEmail);

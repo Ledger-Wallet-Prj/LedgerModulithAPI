@@ -1,4 +1,4 @@
-namespace Identity.Identity.Models.Write;
+namespace Ledger.Ledger.Models.Write;
 
 // Events
 public sealed record UserRegistered(Guid UserId, string Email, string DisplayName);

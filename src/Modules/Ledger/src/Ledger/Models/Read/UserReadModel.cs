@@ -1,4 +1,4 @@
-namespace Identity.Identity.Models.Read;
+namespace Ledger.Ledger.Models.Read;
 
 public sealed class UserReadModel
 {

@@ -1,7 +1,7 @@
-using Identity.Identity.Models.Read;
+using Ledger.Ledger.Models.Read;
 using Marten;
 
-namespace Identity.Identity.Features.Users;
+namespace Ledger.Ledger.Features.Users;
 
 public sealed record ListUsers(int Skip = 0, int Take = 20);
 public sealed record ListUsersResponse(IReadOnlyList<UserReadModel> Items, long Total);

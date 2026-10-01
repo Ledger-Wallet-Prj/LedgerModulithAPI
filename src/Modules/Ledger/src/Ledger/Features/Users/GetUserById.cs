@@ -1,7 +1,7 @@
-using Identity.Identity.Models.Read;
+using Ledger.Ledger.Models.Read;
 using Marten;
 
-namespace Identity.Identity.Features.Users;
+namespace Ledger.Ledger.Features.Users;
 
 public sealed record GetUserById(Guid UserId);
  

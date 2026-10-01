@@ -1,9 +1,9 @@
-using Identity.Identity.Models.Read;
-using Identity.Identity.Models.Write;
 using JasperFx.Events;
+using Ledger.Ledger.Models.Read;
+using Ledger.Ledger.Models.Write;
 using Marten.Events.Aggregation;
 
-namespace Identity.Identity.Projections;
+namespace Ledger.Ledger.Projections;
 
 public sealed class UserReadModelProjection : SingleStreamProjection<UserReadModel, Guid>
 {

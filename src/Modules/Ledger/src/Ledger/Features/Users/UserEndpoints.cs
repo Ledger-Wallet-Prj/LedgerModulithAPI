@@ -1,12 +1,12 @@
 using BuildingBlocks.Web;
-using Identity.Identity.Exceptions;
-using Identity.Identity.Models.Read;
+using Ledger.Ledger.Exceptions;
+using Ledger.Ledger.Models.Read;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Wolverine;
 
-namespace Identity.Identity.Features.Users;
+namespace Ledger.Ledger.Features.Users;
 
 public sealed class UserEndpoints : IMinimalEndpoint
 {
