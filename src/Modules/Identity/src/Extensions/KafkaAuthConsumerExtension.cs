@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using BuildingBlocks.Web;
 using Confluent.Kafka;
+using Identity.Identity.Events;
+using Identity.Identity.Events.Registration;
 using Identity.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,6 +44,8 @@ public static class KafkaAuthConsumerExtension
 
         services.AddHostedService<KafkaConsumerService>();
 
+        services.AddScoped<IAuthEventHandler, RegisterEventHandler>();
+        
         return services;
     }
 }

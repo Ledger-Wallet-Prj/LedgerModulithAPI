@@ -11,9 +11,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<Customer>
         builder.ToTable("customers");
 
         builder.HasKey(u => u.Id);
-
-
-        builder.Property(x => x.KeycloakSubject).HasMaxLength(200).IsRequired();
+        
+        builder.Property(x => x.KeycloakSubject).HasMaxLength(128).IsRequired();
         builder.HasIndex(x => x.KeycloakSubject).IsUnique();
 
         builder.Property(u => u.FirstName).HasMaxLength(100).IsRequired();

@@ -2,25 +2,28 @@ using BuildingBlocks.Core.Model;
 
 namespace Identity.Identity.Models;
 
-public sealed class Customer : IConcurrencyEntity
+public sealed class Customer : IConcurrencyEntity, ICreatedEntity, IModifiedEntity
 {
-    public Guid Id { get; private set; }
-    public string KeycloakSubject { get; private set; } = string.Empty; // unique index
+    public Guid Id { get; set; }
+    public string KeycloakSubject { get; set; } = string.Empty; // unique index
     
-    public string FirstName { get; private set; } = string.Empty;
-    public string LastName { get; private set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
     
-    public string Email { get; private set; } = string.Empty;
-    public bool EmailConfirmed { get; private set; }
+    public string Email { get; set; } = string.Empty;
+    public bool EmailConfirmed { get; set; }
     
-    public string PhoneNumber { get; private set; } = string.Empty;
-    public bool PhoneNumberConfirmed { get; private set; }
+    public string PhoneNumber { get; set; } = string.Empty;
+    public bool PhoneNumberConfirmed { get; set; }
     
-    public CustomerStatus Status { get; private set; }
+    public CustomerStatus Status { get; set; }
     
-    public DateTimeOffset CreatedAt { get; private set; }
-    public DateTimeOffset? UpdatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public Guid? CreatedBy { get; set; }
     
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public Guid? UpdatedBy { get; set; }
+
     public long Version { get; set; } // concurrency token
 }
 
