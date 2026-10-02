@@ -15,6 +15,15 @@ public sealed record KeycloakEventData(
     [property: JsonPropertyName("details")] Dictionary<string, string>? Details);
 
 
+public static class KeycloakEventTypes
+{
+    public const string Register = "REGISTER";
+    public const string Login = "LOGIN";
+    public const string LoginError = "LOGIN_ERROR";
+    public const string UpdateProfile = "UPDATE_PROFILE";
+}
+
+
 // Message: :
 // {
 //      "data":

@@ -38,8 +38,8 @@ public sealed class KafkaConsumerService(
                     ConsumeResult<Ignore, string> consumeResult = consumer.Consume(stoppingToken);
                     if (consumeResult.Message is null) continue;
 
-                    Console.WriteLine($"Received message at {consumeResult.TopicPartitionOffset}: {consumeResult.Message}");
-                    Console.WriteLine($"Message: {consumeResult.Message.Key}: {consumeResult.Message.Value}");
+                    // Console.WriteLine($"Received message at {consumeResult.TopicPartitionOffset}: {consumeResult.Message}");
+                    // Console.WriteLine($"Message: {consumeResult.Message.Key}: {consumeResult.Message.Value}");
                     await ProcessWithRetryAsync(consumeResult, stoppingToken);
                     consumer.Commit(consumeResult);
                 }

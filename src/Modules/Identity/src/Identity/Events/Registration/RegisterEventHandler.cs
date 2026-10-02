@@ -10,7 +10,7 @@ namespace Identity.Identity.Events.Registration;
 public sealed class RegisterEventHandler(IdentityContext db, ILogger<RegisterEventHandler> logger)
     : IAuthEventHandler
 {
-    public string EventType => "REGISTER";
+    public string EventType => KeycloakEventTypes.Register;
 
     public async Task HandleAsync(KeycloakEnvelope eventEnvolope, CancellationToken ct)
     {
