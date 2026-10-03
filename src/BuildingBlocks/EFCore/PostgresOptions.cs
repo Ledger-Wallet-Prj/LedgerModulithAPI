@@ -15,6 +15,8 @@ public sealed class PostgresDatabaseOptions
 /// </summary>
 public sealed class PostgresOptions
 {
+    public PostgresDatabaseOptions Messaging { get; set; } = new();
+    
     public PostgresDatabaseOptions Identity { get; set; } = new();
 
     public PostgresDatabaseOptions Wallet { get; set; } = new();

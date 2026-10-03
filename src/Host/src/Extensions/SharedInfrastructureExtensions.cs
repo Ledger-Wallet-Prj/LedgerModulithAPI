@@ -1,10 +1,13 @@
 using BuildingBlocks.Authorization;
+using BuildingBlocks.EFCore;
 using BuildingBlocks.Messaging;
 using Figgle.Fonts;
 using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;
 using Identity;
+using Identity.Extensions;
 using Wallet;
+using Wallet.Extensions;
 
 namespace Host.Extensions;
 
@@ -28,7 +31,16 @@ public static class SharedInfrastructureExtensions
         builder.Services.AddAspnetOpenApi();
         builder.Services.AddHttpContextAccessor();
 
-        builder.AddSharedWolverine(typeof(IdentityRoot).Assembly, typeof(WalletRoot).Assembly);
+        PostgresOptions postgresOptions = builder.Configuration.GetOptions<PostgresOptions>(nameof(PostgresOptions));
+
+        builder.AddSharedWolverine(
+            opts =>
+            {
+                opts.AddIdentityWolverineStore(postgresOptions.Identity.ConnectionString);
+                opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
+            },
+            typeof(IdentityRoot).Assembly,
+            typeof(WalletRoot).Assembly);
 
         // builder.Services.AddProblemDetails();
 

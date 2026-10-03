@@ -5,10 +5,11 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Wolverine.EntityFrameworkCore;
 
 namespace BuildingBlocks.EFCore;
 
-public static class Extensions
+public static class EfCoreExtensions
 {
     public static IServiceCollection AddCustomDbContext<TContext>(
         this IServiceCollection services,
@@ -35,22 +36,30 @@ public static class Extensions
         
         services.AddValidateOptions<PostgresOptions>();
         
-        services.AddDbContext<TContext>(options =>
-            {
-                options.UseNpgsql(
-                        databaseOptions.ConnectionString,
-                        dbOptions =>
-                        {
-                            dbOptions.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name);
-                        }
-                    )
-                    .UseSnakeCaseNamingConvention();
-                
-                // Ignore EF warning when migrations are intentionally pending.
-                options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
-            }
-        );
+        // services.AddDbContext<TContext>(options =>
+        //     {
+        //         options.UseNpgsql(
+        //                 databaseOptions.ConnectionString,
+        //                 dbOptions => dbOptions.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)
+        //             )
+        //             .UseSnakeCaseNamingConvention();
+        //         
+        //         // Ignore EF warning when migrations are intentionally pending.
+        //         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+        //     }
+        // );
+        
+        services.AddDbContextWithWolverineIntegration<TContext>(options =>
+        {
+            options.UseNpgsql(
+                    databaseOptions.ConnectionString,
+                    dbOptions => dbOptions.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name))
+                .UseSnakeCaseNamingConvention();
 
+            // Ignore EF warning when migrations are intentionally pending.
+            options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+        });
+        
         services.AddScoped<ISeedManager, SeedManager>();
         services.AddScoped<IDbContext>(sp => sp.GetRequiredService<TContext>());
         

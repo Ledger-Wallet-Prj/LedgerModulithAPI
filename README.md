@@ -17,20 +17,19 @@ List any software needed before installation:
 ### Installation
 
 ```bash
-dotnet tool install --global dotnet-ef
-     
-export PATH="$PATH:$HOME/.dotnet/tools"
+# migrate identity database
+make identity-migration MIGRATION=<Migration-name>
 
-export PostgresOptions__Identity__ConnectionString="Host=localhost;Port=5433;Database=identity_db;Username=identity_user;Password=1234"
+# update idenntity database
+make identity-db
 
-dotnet ef migrations add InitialCreate \                                                                                                                                                   
-  --project src/Modules/Identity/src/Identity.csproj \                                                                                                                                 
-  --startup-project src/Host/src/Host.csproj \                                                                                                                                         
-  --context IdentityContext \                                                                                                                                                          
-  --output-dir Data/Migrations
-  
-dotnet ef database update \
-  --project src/Modules/Identity/src/Identity.csproj \
-  --startup-project src/Host/src/Host.csproj \
-  --context IdentityContext
+make wallet-migration MIGRATION=<Migration-name>
+make wallet-db
+
+
+# migrate all database
+make migrations MIGRATION=InitialCreate
+
+# update all databases
+make databases
 ```

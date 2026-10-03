@@ -17,8 +17,8 @@ var app = builder.Build();
 app.UseIdentityModules();
 app.UseWalletModules();
 
-app.UseAuthentication();
-app.UseAuthorization();
+// app.UseAuthentication();
+// app.UseAuthorization();
 
 
 app.UserSharedInfrastructure();

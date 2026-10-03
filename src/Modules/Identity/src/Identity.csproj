@@ -15,6 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Folder Include="Configurations\" />
         <Folder Include="Data\Migrations\" />
         <Folder Include="Data\Seed\" />
     </ItemGroup>
