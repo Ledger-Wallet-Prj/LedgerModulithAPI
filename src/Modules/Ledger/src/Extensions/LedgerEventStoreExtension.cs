@@ -10,24 +10,23 @@ using Wolverine.Marten;
 
 namespace Ledger.Extensions;
 
-public static class IdentityEventStoreExtension
+public static class LedgerEventStoreExtension
 {
-    public static IServiceCollection AddIdentityEventStore(this IServiceCollection services,
+    public static IServiceCollection AddLedgerEventStore(this IServiceCollection services,
         IConfiguration configuration)
     {
         PostgresOptions postgresOptions = configuration.GetOptions<PostgresOptions>(nameof(PostgresOptions));
-        PostgresDatabaseOptions identityOptions = postgresOptions.Identity;
 
         services.AddMarten(options =>
             {
                 // Establish the connection string to your Marten database
-                options.Connection(identityOptions.ConnectionString);
+                options.Connection(postgresOptions.Ledger.ConnectionString);
 
-                options.DatabaseSchemaName = identityOptions.DatabaseSchemaName;
+                options.DatabaseSchemaName = postgresOptions.Ledger.DatabaseSchemaName;
 
                 // Register event types so the async daemon can always deserialize them
-                options.Events.AddEventType<UserRegistered>();
-                options.Events.AddEventType<UserEmailChanged>();
+                // options.Events.AddEventType<UserRegistered>();
+                // options.Events.AddEventType<UserEmailChanged>();
 
                 // Read model, projected in the same transaction as the event append.
                 // Later: ProjectionLifecycle.Async + .AddAsyncDaemon(DaemonMode.HotCold)

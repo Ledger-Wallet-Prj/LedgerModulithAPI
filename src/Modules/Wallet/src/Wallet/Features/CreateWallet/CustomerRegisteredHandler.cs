@@ -1,55 +1,58 @@
+using System.Security.Cryptography;
+using System.Text;
 using Identity.Contracts;
-using Microsoft.EntityFrameworkCore;
+using JasperFx.Events;
+using Marten;
 using Microsoft.Extensions.Logging;
-using Npgsql;
-using Wallet.Data;
-using Wallet.Wallet.Models;
+using Wallet.Wallet.Models.Write;
+using WalletAggregate = Wallet.Wallet.Models.Write.Wallet;
 
 namespace Wallet.Wallet.Features.CreateWallet;
 
 /// <summary>
-/// Wolverine handler. Reacts to Identity's CustomerRegistered
-/// and creates the customer's default personal wallet. Idempotent: safe under redelivery.
+/// Reacts to Identity's CustomerRegistered and opens the customer's default Personal wallet
+/// by starting a Marten event stream. Idempotent: the stream id is derived from
+/// (customer, type, currency), so a redelivery targets the same stream.
 /// </summary>
 public static class CustomerRegisteredHandler
 {
     public static async Task Handle(
         CustomerRegistered message,
-        WalletContext db,
+        IDocumentSession session,
         ILogger logger,
         CancellationToken ct)
     {
-        bool exists = await db.Wallets.AnyAsync(w =>
-            w.CustomerId == message.CustomerId
-            && w.WalletType == WalletType.Personal
-            && w.Currency == WalletDefaults.Currency, ct);
+        Guid walletId = DeterministicWalletId(message.CustomerId, WalletType.Personal, WalletCurrency.NPR);
 
-        if (exists)
+        // Fast path for redelivery
+        StreamState? existing = await session.Events.FetchStreamStateAsync(walletId, ct);
+        if (existing is not null)
         {
             logger.LogInformation("Wallet for customer {CustomerId} already exists, skipping", message.CustomerId);
             return;
         }
 
-        db.Wallets.Add(new WalletEntity
-        {
-            Id = Guid.CreateVersion7(),
-            CustomerId = message.CustomerId,
-            WalletType = WalletType.Personal,
-            Currency = WalletDefaults.Currency,
-            Status = WalletStatus.PendingActivation, // activated after ledger account is linked
-            Tier = WalletTier.Basic,                 // new customers start at KYC level 0/1
-            CreatedAt = DateTimeOffset.UtcNow
-        });
+        session.Events.StartStream<WalletAggregate>(
+            walletId,
+            new WalletOpened(
+                WalletId: walletId,
+                OwnerUserId: message.CustomerId,
+                OwnerMerchantId: null,
+                Type: WalletType.Personal,
+                Currency: WalletCurrency.NPR,
+                Name: "Main Wallet",
+                IsDefault: true,
+                OpenedAt: DateTimeOffset.UtcNow));
 
-        try
-        {
-            await db.SaveChangesAsync(ct);
-            logger.LogInformation("Created wallet for customer {CustomerId}", message.CustomerId);
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            // Concurrent redelivery lost the race; the unique index made it a no-op.
-            logger.LogInformation("Duplicate wallet creation for customer {CustomerId} ignored", message.CustomerId);
-        }
+        // No SaveChanges needed: AutoApplyTransactions() makes Wolverine commit the session
+        // (events, inline projections, outbox) after the handler returns.
+        logger.LogInformation("Opening wallet {WalletId} for customer {CustomerId}", walletId, message.CustomerId);
+    }
+
+    // Same inputs => same id, so a concurrent duplicate collides on the stream id instead of creating a second wallet.
+    private static Guid DeterministicWalletId(Guid customerId, WalletType type, string currency)
+    {
+        byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes($"wallet:{customerId}:{type}:{currency}"));
+        return new Guid(hash);
     }
 }

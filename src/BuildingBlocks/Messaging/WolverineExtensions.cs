@@ -4,6 +4,7 @@ using BuildingBlocks.Web;
 using JasperFx;
 using JasperFx.Core;
 using JasperFx.Resources;
+using Marten.Exceptions;
 using Microsoft.AspNetCore.Builder;
 using Npgsql;
 using Wolverine;
@@ -51,6 +52,7 @@ public static class WolverineExtensions
             opts.Policies.OnException<ConcurrencyException>().RetryTimes(3);
             opts.Policies.OnException<NpgsqlException>()
                 .RetryWithCooldown(50.Milliseconds(), 100.Milliseconds(), 250.Milliseconds());
+            opts.Policies.OnException<ExistingStreamIdCollisionException>().Discard();
 
             // Automatically provisions Wolverine database resources and schemas
             // for the configured message stores when the application starts.

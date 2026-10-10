@@ -42,6 +42,7 @@
     </ItemGroup>
     
     <ItemGroup>
+        <PackageReference Include="Marten" Version="9.40.0" />
         <PackageReference Include="WolverineFx" Version="6.43.0" />
         <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.43.0" />
         <PackageReference Include="WolverineFx.Postgresql" Version="6.43.0" /> 

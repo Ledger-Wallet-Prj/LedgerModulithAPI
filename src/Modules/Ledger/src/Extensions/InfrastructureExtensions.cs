@@ -11,7 +11,7 @@ public static class InfrastructureExtensions
         builder.AddMinimalEndpoints(assemblies: typeof(LedgerRoot).Assembly);
         builder.Services.AddValidatorsFromAssembly(typeof(LedgerRoot).Assembly);
         
-        builder.Services.AddIdentityEventStore(builder.Configuration);
+        builder.Services.AddLedgerEventStore(builder.Configuration);
 
         return builder;
     }

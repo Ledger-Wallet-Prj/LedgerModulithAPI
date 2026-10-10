@@ -2,7 +2,7 @@ using BuildingBlocks.EFCore;
 using BuildingBlocks.Web;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
-using Wallet.Data;
+// using Wallet.Data;
 
 namespace Wallet.Extensions;
 
@@ -13,14 +13,15 @@ public static class InfrastructureExtensions
         builder.AddMinimalEndpoints(assemblies: typeof(InfrastructureExtensions).Assembly);
         builder.Services.AddValidatorsFromAssembly(typeof(WalletRoot).Assembly);
 
-        builder.Services.AddCustomDbContext<WalletContext>(builder.Configuration, nameof(PostgresOptions.Wallet));
+        // builder.Services.AddCustomDbContext<WalletContext>(builder.Configuration, nameof(PostgresOptions.Wallet));
+        builder.Services.AddWalletEventStore(builder.Configuration);
         
         return builder;
     }
 
     public static WebApplication UseWalletModules(this WebApplication app)
     {
-        app.UseMigration<WalletContext>();
+        // app.UseMigration<WalletContext>();
 
         return app;
     }

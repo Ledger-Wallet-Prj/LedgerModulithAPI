@@ -37,7 +37,7 @@ public static class SharedInfrastructureExtensions
             opts =>
             {
                 opts.AddIdentityWolverineStore(postgresOptions.Identity.ConnectionString);
-                opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
+                // opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
             },
             typeof(IdentityRoot).Assembly,
             typeof(WalletRoot).Assembly);
