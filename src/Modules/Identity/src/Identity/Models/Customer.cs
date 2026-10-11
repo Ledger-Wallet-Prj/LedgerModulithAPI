@@ -16,7 +16,9 @@ public sealed class Customer : IConcurrencyEntity, ICreatedEntity, IModifiedEnti
     public string PhoneNumber { get; set; } = string.Empty;
     public bool PhoneNumberConfirmed { get; set; }
     
-    public CustomerStatus Status { get; set; }
+    public string? Address { get; set; }
+    
+    public CustomerStatus Status { get; set; } =  CustomerStatus.Active;
     
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? CreatedBy { get; set; }
@@ -25,6 +27,9 @@ public sealed class Customer : IConcurrencyEntity, ICreatedEntity, IModifiedEnti
     public Guid? UpdatedBy { get; set; }
 
     public long Version { get; set; } // concurrency token
+    
+    public Merchant? Merchant { get; set; }
+    public Agent? Agent { get; set; }
 }
 
 public enum CustomerStatus

@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using Identity.Contracts;
+using Identity.Contracts.outbox;
 using JasperFx.Events;
 using Marten;
 using Microsoft.Extensions.Logging;
@@ -16,7 +16,7 @@ namespace Wallet.Wallet.Features.CreateWallet;
 /// (customer, type, currency), so a redelivery targets the same stream.
 /// </summary>
 [MartenStore(typeof(IWalletStore))]
-public static class CustomerRegisteredHandler
+public static class CreateWalletHandler
 {
     public static async Task Handle(
         CustomerRegistered message,

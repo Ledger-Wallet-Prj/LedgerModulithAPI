@@ -10,7 +10,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<Customer>
     {
         builder.ToTable("customers");
 
-        builder.HasKey(u => u.Id);
+        builder.HasKey(x => x.Id);
         
         builder.Property(x => x.KeycloakSubject).HasMaxLength(128).IsRequired();
         builder.HasIndex(x => x.KeycloakSubject).IsUnique();
@@ -23,6 +23,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<Customer>
 
         builder.Property(u => u.PhoneNumber).HasMaxLength(30).IsRequired();
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
+        
+        builder.Property(x => x.Address).HasMaxLength(300);
 
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
         

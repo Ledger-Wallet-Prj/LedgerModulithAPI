@@ -17,6 +17,8 @@ public class IdentityContext : AppDbContextBase
     }
 
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Merchant> Merchants => Set<Merchant>();
+    public DbSet<Agent> Agents => Set<Agent>();
 
     /// <summary>
     /// Applies all EF Core entity configurations defined in this assembly.

@@ -1,4 +1,4 @@
-namespace Identity.Contracts;
+namespace Identity.Contracts.outbox;
 
 /// <summary>
 /// Published by Identity (via the transactional outbox) after a customer row is committed.
