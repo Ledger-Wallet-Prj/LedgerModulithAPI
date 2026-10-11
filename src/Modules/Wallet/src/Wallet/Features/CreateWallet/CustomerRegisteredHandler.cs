@@ -5,6 +5,7 @@ using JasperFx.Events;
 using Marten;
 using Microsoft.Extensions.Logging;
 using Wallet.Wallet.Models.Write;
+using Wolverine.Marten;
 using WalletAggregate = Wallet.Wallet.Models.Write.Wallet;
 
 namespace Wallet.Wallet.Features.CreateWallet;
@@ -14,6 +15,7 @@ namespace Wallet.Wallet.Features.CreateWallet;
 /// by starting a Marten event stream. Idempotent: the stream id is derived from
 /// (customer, type, currency), so a redelivery targets the same stream.
 /// </summary>
+[MartenStore(typeof(IWalletStore))]
 public static class CustomerRegisteredHandler
 {
     public static async Task Handle(

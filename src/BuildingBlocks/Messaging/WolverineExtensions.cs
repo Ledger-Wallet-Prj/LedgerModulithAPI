@@ -29,9 +29,8 @@ public static class WolverineExtensions
 
             opts.UseRuntimeCompilation();
 
+            // One shared main Wolverine message store.
             opts.Durability.MessageStorageSchemaName = postgresOptions.Messaging.DatabaseSchemaName;
-
-            // Main Wolverine store
             opts.PersistMessagesWithPostgresql(postgresOptions.Messaging.ConnectionString);
 
             // Module-specific Wolverine stores

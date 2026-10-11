@@ -7,9 +7,7 @@ namespace Identity.Extensions;
 
 public static class IdentityWolverineExtensions
 {
-    public static WolverineOptions AddIdentityWolverineStore(
-        this WolverineOptions options,
-        string connectionString)
+    public static WolverineOptions AddIdentityWolverineStore(this WolverineOptions options, string connectionString)
     {
         options
             .PersistMessagesWithPostgresql(connectionString, role: MessageStoreRole.Ancillary)

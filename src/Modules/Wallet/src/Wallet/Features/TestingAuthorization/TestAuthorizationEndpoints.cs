@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Wallet.Wallet.Features.TestingAuthorization;
 
+// [Storage(typeof(WalletContext))]
 public sealed class TestAuthorizationEndpoints : IMinimalEndpoint
 {
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)

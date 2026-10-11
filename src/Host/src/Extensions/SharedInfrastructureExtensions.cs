@@ -8,6 +8,7 @@ using Identity;
 using Identity.Extensions;
 using Wallet;
 using Wallet.Extensions;
+using Wallet.Wallet;
 
 namespace Host.Extensions;
 
@@ -37,7 +38,7 @@ public static class SharedInfrastructureExtensions
             opts =>
             {
                 opts.AddIdentityWolverineStore(postgresOptions.Identity.ConnectionString);
-                // opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
+                opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
             },
             typeof(IdentityRoot).Assembly,
             typeof(WalletRoot).Assembly);
