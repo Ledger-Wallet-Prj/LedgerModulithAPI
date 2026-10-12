@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
-namespace Wallet.Wallet.Features.TestingAuthorization;
+namespace Ledger.Ledger.Features.TestingAuthorization;
 
 // [Storage(typeof(WalletContext))]
 public sealed class TestAuthorizationEndpoints : IMinimalEndpoint

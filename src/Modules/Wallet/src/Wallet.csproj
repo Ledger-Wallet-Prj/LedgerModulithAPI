@@ -29,5 +29,6 @@
     <ItemGroup>
       <Folder Include="Configurations\" />
       <Folder Include="Data\Migrations\" />
+      <Folder Include="Wallet\Constants\" />
     </ItemGroup>
 </Project>

@@ -2,6 +2,7 @@ using BuildingBlocks.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Wallet.Wallet.Features.Shared.Routes;
 using Wallet.Wallet.Models.Write;
 using Wolverine;
 
@@ -11,7 +12,7 @@ public sealed class GetAllWalletsEndpoint : IMinimalEndpoint
 {
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
-        builder.MapGet("/api/wallets", async (
+        WalletRouteGroup.Map(builder).MapGet("/", async (
                 int? page,
                 int? pageSize,
                 Guid? ownerUserId,
