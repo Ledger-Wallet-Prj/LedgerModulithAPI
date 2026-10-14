@@ -45,6 +45,12 @@ public static class WalletErrors
         new("Wallet.NameAlreadyTaken", $"Wallet name already taken: {walletName}.", ErrorType.Conflict);
 
     /// <summary>
+    /// Wallet arlready exists.
+    /// </summary>
+    public static Error WalletAlreadyExists =>
+        new("Wallet.AlreadyExists", "Wallet already exists.", ErrorType.Conflict);
+    
+    /// <summary>
     /// The wallet balance is lower than the amount requested.
     /// </summary>
     /// <param name="balance">The current wallet balance.</param>

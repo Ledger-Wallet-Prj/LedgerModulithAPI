@@ -1,5 +1,4 @@
 using Marten;
-using Marten.Linq;
 using Wallet.Wallet.Models.Read;
 using Wolverine.Marten;
 

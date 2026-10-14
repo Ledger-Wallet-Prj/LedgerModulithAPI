@@ -1,60 +1,57 @@
-using System.Security.Cryptography;
-using System.Text;
-using Identity.Contracts.outbox;
+using BuildingBlocks.Core.Result;
 using JasperFx.Events;
 using Marten;
 using Microsoft.Extensions.Logging;
+using Wallet.Wallet.Features.Shared.Errors;
 using Wallet.Wallet.Models.Write;
 using Wolverine.Marten;
 using WalletAggregate = Wallet.Wallet.Models.Write.Wallet;
 
 namespace Wallet.Wallet.Features.CreateWallet;
 
-/// <summary>
-/// Reacts to Identity's CustomerRegistered and opens the customer's default Personal wallet
-/// by starting a Marten event stream. Idempotent: the stream id is derived from
-/// (customer, type, currency), so a redelivery targets the same stream.
-/// </summary>
 [MartenStore(typeof(IWalletStore))]
 public static class CreateWalletHandler
 {
-    public static async Task Handle(
-        CustomerRegistered message,
+    public static async Task<Result<CreateWalletResponse>> Handle(
+        CreateWalletCommand command,
         IDocumentSession session,
         ILogger logger,
         CancellationToken ct)
     {
-        Guid walletId = DeterministicWalletId(message.CustomerId, WalletType.Personal, WalletCurrency.NPR);
+        ct.ThrowIfCancellationRequested();
 
-        // Fast path for redelivery
+        Guid walletId = Guid.CreateVersion7();
+        DateTimeOffset openedAt = DateTimeOffset.UtcNow;
+
         StreamState? existing = await session.Events.FetchStreamStateAsync(walletId, ct);
+
         if (existing is not null)
-        {
-            logger.LogInformation("Wallet for customer {CustomerId} already exists, skipping", message.CustomerId);
-            return;
-        }
+            Result.Failure<CreateWalletResponse>(WalletErrors.WalletAlreadyExists);
 
-        session.Events.StartStream<WalletAggregate>(
-            walletId,
-            new WalletOpened(
-                WalletId: walletId,
-                OwnerUserId: message.CustomerId,
-                OwnerMerchantId: null,
-                Type: WalletType.Personal,
-                Currency: WalletCurrency.NPR,
-                Name: "Main Wallet",
-                IsDefault: true,
-                OpenedAt: DateTimeOffset.UtcNow));
+        WalletOpened walletOpened = new(
+            WalletId: walletId,
+            OwnerUserId: command.OwnerUserId,
+            OwnerMerchantId: null,
+            Type: command.Type,
+            Currency: command.Currency,
+            Name: command.Name,
+            IsDefault: false,
+            OpenedAt: openedAt);
 
-        // No SaveChanges needed: AutoApplyTransactions() makes Wolverine commit the session
-        // (events, inline projections, outbox) after the handler returns.
-        logger.LogInformation("Opening wallet {WalletId} for customer {CustomerId}", walletId, message.CustomerId);
-    }
+        session.Events.StartStream<WalletAggregate>(walletId, walletOpened);
 
-    // Same inputs => same id, so a concurrent duplicate collides on the stream id instead of creating a second wallet.
-    private static Guid DeterministicWalletId(Guid customerId, WalletType type, string currency)
-    {
-        byte[] hash = MD5.HashData(Encoding.UTF8.GetBytes($"wallet:{customerId}:{type}:{currency}"));
-        return new Guid(hash);
+        CreateWalletResponse response = new(
+            WalletId: walletId,
+            OwnerUserId: command.OwnerUserId,
+            Type: command.Type,
+            Currency: command.Currency,
+            Name: command.Name,
+            Status: WalletStatus.Active,
+            IsDefault: false,
+            OpenedAt: openedAt);
+
+        logger.LogInformation("Opening wallet {WalletId} for owner {OwnerUserId}", walletId, command.OwnerUserId);
+
+        return Result.Success(response);
     }
 }
