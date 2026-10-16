@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using BuildingBlocks.Authorization;
 using BuildingBlocks.EFCore;
 using BuildingBlocks.Messaging;
@@ -8,7 +9,6 @@ using Identity;
 using Identity.Extensions;
 using Wallet;
 using Wallet.Extensions;
-using Wallet.Wallet;
 
 namespace Host.Extensions;
 
@@ -31,6 +31,9 @@ public static class SharedInfrastructureExtensions
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddAspnetOpenApi();
         builder.Services.AddHttpContextAccessor();
+
+        builder.Services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         PostgresOptions postgresOptions = builder.Configuration.GetOptions<PostgresOptions>(nameof(PostgresOptions));
 

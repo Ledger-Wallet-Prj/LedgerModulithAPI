@@ -18,6 +18,8 @@
         <Folder Include="Configurations\" />
         <Folder Include="Data\Migrations\" />
         <Folder Include="Data\Seed\" />
+        <Folder Include="Identity\Features\Agents\" />
+        <Folder Include="Identity\Features\Merchants\" />
     </ItemGroup>
 
     <ItemGroup>

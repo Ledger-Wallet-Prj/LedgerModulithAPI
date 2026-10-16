@@ -5,7 +5,7 @@ namespace Wallet.Wallet.Features.Shared.Errors;
 /// <summary>
 /// Errors that can occur while working with wallets.
 /// </summary>
-public static class WalletErrors
+internal static class WalletErrors
 {
     /// <summary>
     /// The requested wallet does not exist.
@@ -45,7 +45,7 @@ public static class WalletErrors
         new("Wallet.NameAlreadyTaken", $"Wallet name already taken: {walletName}.", ErrorType.Conflict);
 
     /// <summary>
-    /// Wallet arlready exists.
+    /// Wallet already exists.
     /// </summary>
     public static Error WalletAlreadyExists =>
         new("Wallet.AlreadyExists", "Wallet already exists.", ErrorType.Conflict);
