@@ -4,7 +4,7 @@ namespace BuildingBlocks.Authorization;
 
 public static class AuthorizationExtensions
 {
-    public static IServiceCollection AddWalletAuthorizationPolicies(this IServiceCollection services)
+    public static IServiceCollection AddAuthorizationPolicies(this IServiceCollection services)
     {
         services.AddAuthorization(options =>
         {

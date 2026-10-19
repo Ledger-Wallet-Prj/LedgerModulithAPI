@@ -27,6 +27,9 @@ public sealed class JwtOptions
     /// Controls whether metadata discovery requires HTTPS.
     /// </summary>
     public bool RequireHttpsMetadata { get; set; } = false;
+
+    /// <summary>Internal OIDC discovery URL when Authority isn't reachable from the API.</summary>
+    public string? MetadataAddress { get; set; }
 }
 
 
@@ -41,7 +44,7 @@ public sealed class JwtOptions
 /// </summary>
 public static class JwtExtensions
 {
-    public static IServiceCollection AddJwt(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
         // Bind Jwt settings from configuration
         JwtOptions jwtOptions = configuration.GetOptions<JwtOptions>(nameof(Jwt));
@@ -53,6 +56,8 @@ public static class JwtExtensions
                 options.Audience = jwtOptions.Audience;
                 options.RequireHttpsMetadata = jwtOptions.RequireHttpsMetadata;
 
+                if (!string.IsNullOrEmpty(jwtOptions.MetadataAddress))
+                    options.MetadataAddress = jwtOptions.MetadataAddress;
                 
                 // Defines JWT validation rules.
                 options.TokenValidationParameters = new TokenValidationParameters
@@ -73,7 +78,7 @@ public static class JwtExtensions
             });
         
         // Registers all named policies from the authorization matrix
-        services.AddWalletAuthorizationPolicies();
+        // services.AddAuthorizationPolicies();
         
         return services;
     }

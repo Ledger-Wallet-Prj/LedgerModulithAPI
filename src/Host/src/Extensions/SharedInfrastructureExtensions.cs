@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using BuildingBlocks.Authorization;
 using BuildingBlocks.EFCore;
+using BuildingBlocks.Jwt;
 using BuildingBlocks.Messaging;
 using Figgle.Fonts;
 using BuildingBlocks.OpenApi;
@@ -22,8 +23,8 @@ public static class SharedInfrastructureExtensions
         AppOptions appOptions = builder.Configuration.GetOptions<AppOptions>(nameof(AppOptions));
         Console.WriteLine(FiggleFonts.Doom.Render(appOptions.Name));
 
-        // builder.Services.AddJwt(builder.Configuration);
-        builder.Services.AddWalletAuthorizationPolicies();
+        builder.Services.AddJwtAuthentication(builder.Configuration);
+        builder.Services.AddAuthorizationPolicies();
 
         builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
         // builder.Services.AddTransient<AuthHeaderHandler>();

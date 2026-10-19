@@ -14,12 +14,12 @@ builder.AddWalletModules();
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
+
 app.UseIdentityModules();
 app.UseWalletModules();
-
-// app.UseAuthentication();
-// app.UseAuthorization();
-
 
 app.UserSharedInfrastructure();
 app.MapMinimalEndpoints();
