@@ -2,8 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using BuildingBlocks.Web;
 using Confluent.Kafka;
 using Identity.Identity.Events;
-using Identity.Identity.Features.Customer;
-// using Identity.Identity.Events.Registration;
+using Identity.Identity.Features.Customers.CreateCustomer.Events;
+using Identity.Identity.Features.Customers.SyncCustomer;
 using Identity.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +19,8 @@ public sealed class KafkaOptions
     [Required] public string ClientId { get; set; } = string.Empty;
 
     [Required] [MinLength(1)] public string[] Topics { get; set; } = [];
+    
+    public int TopicMetadataRefreshMs { get; set; } = 30000;
 }
 
 public static class KafkaAuthConsumerExtension
@@ -37,7 +39,8 @@ public static class KafkaAuthConsumerExtension
             ClientId = kafkaOptions.ClientId,
             AutoOffsetReset = AutoOffsetReset.Earliest,
             EnableAutoCommit = false,
-            SessionTimeoutMs = 45000
+            SessionTimeoutMs = 45000,
+            TopicMetadataRefreshIntervalMs = kafkaOptions.TopicMetadataRefreshMs
         };
 
         services.AddSingleton(kafkaOptions);
@@ -45,8 +48,10 @@ public static class KafkaAuthConsumerExtension
 
         services.AddHostedService<KafkaConsumerService>();
 
-        // services.AddScoped<IAuthEventHandler, RegisterEventHandler>();
         services.AddScoped<IAuthEventHandler, CreateCustomerHandler>();
+        services.AddScoped<IAuthEventHandler, ProfileUpdatedHandler>();
+        services.AddScoped<IAuthEventHandler, EmailUpdatedHandler>();
+        services.AddScoped<IAuthEventHandler, EmailVerifiedHandler>();
         
         return services;
     }

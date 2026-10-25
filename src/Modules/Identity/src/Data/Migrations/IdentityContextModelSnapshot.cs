@@ -125,6 +125,10 @@ namespace Identity.Data.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("first_name");
 
+                    b.Property<DateTimeOffset?>("IdentitySyncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("identity_synced_at");
+
                     b.Property<string>("KeycloakSubject")
                         .IsRequired()
                         .HasMaxLength(128)

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Npgsql;
 using Wolverine.EntityFrameworkCore;
 
-namespace Identity.Identity.Features.Customer;
+namespace Identity.Identity.Features.Customers.CreateCustomer.Events;
 
 public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outbox, ILogger<CreateCustomerHandler> logger) : IAuthEventHandler
 {
@@ -39,7 +39,7 @@ public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outb
         if (string.IsNullOrWhiteSpace(email))
             throw new InvalidEventException("REGISTER event without email");
 
-        Models.Customer customer = new()
+        Customer customer = new()
         {
             Id = Guid.CreateVersion7(),
             KeycloakSubject = subject,
@@ -48,7 +48,10 @@ public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outb
             LastName = last ?? "",
             PhoneNumber = phoneNumber ?? "",
             Status = CustomerStatus.Active,
-            CreatedAt = timestamp
+            CreatedAt = timestamp,
+            EmailConfirmed = eventEnvolope.Data.User?.EmailVerified ?? false,
+            Address = string.IsNullOrWhiteSpace(eventEnvolope.Data.User?.Address) ? null : eventEnvolope.Data.User!.Address!.Trim(),
+            IdentitySyncedAt = timestamp,
         };
 
         db.Customers.Add(customer);
@@ -67,10 +70,13 @@ public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outb
             await outbox.SaveChangesAndFlushMessagesAsync(ct);
             logger.LogInformation("Customer {Subject} registered", subject);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
         {
             // Duplicate delivery: the transaction rolled back, so no customer and no outbox message.
-            logger.LogInformation("Duplicate REGISTER for {Subject} ignored", subject);
+            if (pg.ConstraintName?.Contains("KeycloakSubject") == true)
+                logger.LogInformation("Duplicate REGISTER for {Subject} ignored", subject);
+            else
+                logger.LogError("REGISTER for {Subject} violates {Constraint}", subject, pg.ConstraintName);
         }
     }
 }

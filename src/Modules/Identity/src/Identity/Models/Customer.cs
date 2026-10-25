@@ -28,6 +28,9 @@ public sealed class Customer : IConcurrencyEntity, ICreatedEntity, IModifiedEnti
 
     public long Version { get; set; } // concurrency token
     
+    /// <summary>Timestamp of the newest Keycloak snapshot applied. Older events are ignored.</summary>
+    public DateTimeOffset? IdentitySyncedAt { get; set; }
+    
     public Merchant? Merchant { get; set; }
     public Agent? Agent { get; set; }
 }
