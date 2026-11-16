@@ -31,9 +31,9 @@ public static class CustomerProfileSync
             }
         }
 
-        if (c.EmailConfirmed != u.EmailVerified)
+        if (c.EmailVerified != u.EmailVerified)
         {
-            c.EmailConfirmed = u.EmailVerified;
+            c.EmailVerified = u.EmailVerified;
             changed = true;
         }
 

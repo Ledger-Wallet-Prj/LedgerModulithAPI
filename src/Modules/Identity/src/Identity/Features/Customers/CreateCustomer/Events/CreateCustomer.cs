@@ -10,7 +10,9 @@ using Wolverine.EntityFrameworkCore;
 
 namespace Identity.Identity.Features.Customers.CreateCustomer.Events;
 
-public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outbox, ILogger<CreateCustomerHandler> logger) : IAuthEventHandler
+public sealed class CreateCustomerHandler(
+    IDbContextOutbox<IdentityContext> outbox,
+    ILogger<CreateCustomerHandler> logger) : IAuthEventHandler
 {
     public string EventType => KeycloakEventTypes.Register;
 
@@ -30,27 +32,35 @@ public sealed class CreateCustomerHandler(IDbContextOutbox<IdentityContext> outb
             return;
         }
 
-        Dictionary<string, string> eventDetails = eventEnvolope.Data.Details ?? [];
-        eventDetails.TryGetValue("email", out string? email);
-        eventDetails.TryGetValue("first_name", out string? first);
-        eventDetails.TryGetValue("last_name", out string? last);
-        eventDetails.TryGetValue("phoneNumber", out string? phoneNumber);
+        // Dictionary<string, string> eventDetails = eventEnvolope.Data.Details ?? [];
+        // eventDetails.TryGetValue("email", out string? email);
+        // eventDetails.TryGetValue("first_name", out string? first);
+        // eventDetails.TryGetValue("last_name", out string? last);
+        // eventDetails.TryGetValue("phoneNumber", out string? phoneNumber);
 
-        if (string.IsNullOrWhiteSpace(email))
+        // if (string.IsNullOrWhiteSpace(email))
+        //     throw new InvalidEventException("REGISTER event without email");
+
+        KeycloakUserSnapshot? userSnapshot = eventEnvolope.Data.User;
+
+        if (userSnapshot is null)
+            throw new InvalidEventException("REGISTER event without user snapshot");
+
+        if (string.IsNullOrWhiteSpace(userSnapshot.Email))
             throw new InvalidEventException("REGISTER event without email");
 
         Customer customer = new()
         {
             Id = Guid.CreateVersion7(),
             KeycloakSubject = subject,
-            Email = email,
-            FirstName = first ?? "",
-            LastName = last ?? "",
-            PhoneNumber = phoneNumber ?? "",
+            Email = userSnapshot.Email.Trim().ToLowerInvariant(),
+            FirstName = userSnapshot.FirstName ?? "",
+            LastName = userSnapshot.LastName ?? "",
+            PhoneNumber = userSnapshot.PhoneNumber ?? "",
+            EmailVerified = userSnapshot.EmailVerified,
             Status = CustomerStatus.Active,
             CreatedAt = timestamp,
-            EmailConfirmed = eventEnvolope.Data.User?.EmailVerified ?? false,
-            Address = string.IsNullOrWhiteSpace(eventEnvolope.Data.User?.Address) ? null : eventEnvolope.Data.User!.Address!.Trim(),
+            Address = Address.From(userSnapshot.Address),
             IdentitySyncedAt = timestamp,
         };
 

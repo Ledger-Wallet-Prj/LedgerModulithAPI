@@ -7,8 +7,8 @@ public sealed class Agent : IConcurrencyEntity, ICreatedEntity, IModifiedEntity
     public Guid Id { get; set; }
 
     // One agent profile belongs to one customer
-    public Guid CustomerId { get; set; }
-    public Customer Customer { get; set; } = null!;
+    // public Guid CustomerId { get; set; }
+    // public Customer Customer { get; set; } = null!;
 
     public string AgentTag { get; set; } = string.Empty;
     public string AgentName { get; set; } = string.Empty;

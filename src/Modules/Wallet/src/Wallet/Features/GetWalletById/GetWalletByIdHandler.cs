@@ -7,7 +7,7 @@ using Wolverine.Marten;
 namespace Wallet.Wallet.Features.GetWalletById;
 
 /// <summary>
-/// Handles <see cref="GetWalletByIdQuery"/> by loading the wallet read model.
+/// Handles <see cref="GetWalletByIdRequest"/> by loading the wallet read model.
 /// </summary>
 [MartenStore(typeof(IWalletStore))]
 public static class GetWalletByIdHandler
@@ -20,11 +20,11 @@ public static class GetWalletByIdHandler
     /// when no wallet exists with the given identifier.
     /// </returns>
     public static async Task<Result<GetWalletByIdResponse>> Handle(
-        GetWalletByIdQuery query,
+        GetWalletByIdRequest request,
         IDocumentSession session,
         CancellationToken ct)
     {
-        WalletReadModel? wallet = await session.LoadAsync<WalletReadModel>(query.WalletId, ct);
+        WalletReadModel? wallet = await session.LoadAsync<WalletReadModel>(request.WalletId, ct);
 
         if (wallet is null)
             return Result.Failure<GetWalletByIdResponse>(WalletErrors.NotFound);

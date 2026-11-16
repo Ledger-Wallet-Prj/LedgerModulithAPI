@@ -8,23 +8,23 @@ namespace Wallet.Wallet.Features.GetAllWallets;
 public static class GetAllWalletsHandler
 {
     public static async Task<GetAllWalletsResponse> Handle(
-        GetAllWalletsQuery query,
+        GetAllWalletsRequest request,
         IQuerySession session,
         CancellationToken ct)
     {
-        int page = Math.Max(1, query.Page);
-        int pageSize = Math.Clamp(query.PageSize, 1, 100);
+        int page = Math.Max(1, request.Page);
+        int pageSize = Math.Clamp(request.PageSize, 1, 100);
 
         IQueryable<WalletReadModel> walletsQuery = session.Query<WalletReadModel>().AsQueryable();
 
-        if (query.OwnerUserId.HasValue)
-            walletsQuery = walletsQuery.Where(x => x.OwnerUserId == query.OwnerUserId.Value);
+        if (request.OwnerUserId.HasValue)
+            walletsQuery = walletsQuery.Where(x => x.OwnerUserId == request.OwnerUserId.Value);
 
-        if (query.OwnerMerchantId.HasValue)
-            walletsQuery = walletsQuery.Where(x => x.OwnerMerchantId == query.OwnerMerchantId.Value);
+        if (request.OwnerMerchantId.HasValue)
+            walletsQuery = walletsQuery.Where(x => x.OwnerMerchantId == request.OwnerMerchantId.Value);
 
-        if (query.Status.HasValue)
-            walletsQuery = walletsQuery.Where(x => x.Status == query.Status.Value);
+        if (request.Status.HasValue)
+            walletsQuery = walletsQuery.Where(x => x.Status == request.Status.Value);
 
         int totalCount = await walletsQuery.CountAsync(ct);
 

@@ -8,6 +8,9 @@ using Wolverine;
 
 namespace Wallet.Wallet.Features.GetAllWalletsForOwnerId;
 
+public sealed record GetAllWalletsForOwnerIdRequest(Guid OwnerUserId, int Page = 1, int PageSize = 20);
+
+
 public sealed class GetAllWalletsForOwnerIdEndpoint : IMinimalEndpoint
 {
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
@@ -19,12 +22,12 @@ public sealed class GetAllWalletsForOwnerIdEndpoint : IMinimalEndpoint
                 IMessageBus bus,
                 CancellationToken ct) =>
             {
-                GetAllWalletsForOwnerIdQuery query = new(
+                GetAllWalletsForOwnerIdRequest request = new(
                     OwnerUserId: ownerUserId, 
                     Page: page ?? 1,
                     PageSize: pageSize ?? 20);
 
-                GetAllWalletsResponse response = await bus.InvokeAsync<GetAllWalletsResponse>(query, ct);
+                GetAllWalletsResponse response = await bus.InvokeAsync<GetAllWalletsResponse>(request, ct);
 
                 return Results.Ok(response);
             })

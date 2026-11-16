@@ -22,7 +22,15 @@ public sealed record KeycloakUserSnapshot(
     [property: JsonPropertyName("first_name")] string? FirstName,
     [property: JsonPropertyName("last_name")] string? LastName,
     [property: JsonPropertyName("phone_number")] string? PhoneNumber,
-    [property: JsonPropertyName("address")] string? Address);
+    [property: JsonPropertyName("address")] KeycloakAddress? Address);
+
+
+public sealed record KeycloakAddress(
+    [property: JsonPropertyName("street")] string? Street,
+    [property: JsonPropertyName("locality")] string? Locality,
+    [property: JsonPropertyName("region")] string? Region,
+    [property: JsonPropertyName("postal_code")] string? PostalCode,
+    [property: JsonPropertyName("country")] string? Country);
 
 
 public static class KeycloakEventTypes

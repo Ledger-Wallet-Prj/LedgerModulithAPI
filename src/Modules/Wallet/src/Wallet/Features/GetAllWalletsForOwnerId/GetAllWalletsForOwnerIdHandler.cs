@@ -9,15 +9,15 @@ namespace Wallet.Wallet.Features.GetAllWalletsForOwnerId;
 public static class GetAllWalletsForOwnerIdHandler
 {
     public static async Task<GetAllWalletsResponse> Handle(
-        GetAllWalletsForOwnerIdQuery query, 
+        GetAllWalletsForOwnerIdRequest request, 
         IQuerySession session,
         CancellationToken ct)
     {
-        int page = Math.Max(1, query.Page);
-        int pageSize = Math.Clamp(query.PageSize, 1, 100);
+        int page = Math.Max(1, request.Page);
+        int pageSize = Math.Clamp(request.PageSize, 1, 100);
 
         IQueryable<WalletReadModel> walletsQuery = session.Query<WalletReadModel>()
-            .Where(x => x.OwnerUserId == query.OwnerUserId);
+            .Where(x => x.OwnerUserId == request.OwnerUserId);
 
         int totalCount = await walletsQuery.CountAsync(ct);
 

@@ -7,8 +7,8 @@ public sealed class Merchant : IConcurrencyEntity, ICreatedEntity, IModifiedEnti
     public Guid Id { get; set; }
 
     // One merchant profile belongs to one customer
-    public Guid CustomerId { get; set; }
-    public Customer Customer { get; set; } = null!;
+    // public Guid CustomerId { get; set; }
+    // public Customer Customer { get; set; } = null!;
 
     public string CompanyName { get; set; } = string.Empty;
     public string PanNumber { get; set; } = string.Empty;
