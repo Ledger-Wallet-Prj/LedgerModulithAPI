@@ -1,10 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using BuildingBlocks.Web;
 using Confluent.Kafka;
-using Identity.Identity.Events;
-using Identity.Identity.Features.Customers.CreateCustomer.Events;
-using Identity.Identity.Features.Customers.SyncCustomer;
 using Identity.Services;
+// using Identity.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -45,14 +43,10 @@ public static class KafkaAuthConsumerExtension
 
         services.AddSingleton(kafkaOptions);
         services.AddSingleton(consumerConfig);
-
-        services.AddHostedService<KafkaConsumerService>();
-
-        services.AddScoped<IAuthEventHandler, CreateCustomerHandler>();
-        services.AddScoped<IAuthEventHandler, ProfileUpdatedHandler>();
-        services.AddScoped<IAuthEventHandler, EmailUpdatedHandler>();
-        services.AddScoped<IAuthEventHandler, EmailVerifiedHandler>();
         
+        services.AddHostedService<KafkaUserEventConsumer>();
+        services.AddScoped<UserEventDispatcher>();
+       
         return services;
     }
 }

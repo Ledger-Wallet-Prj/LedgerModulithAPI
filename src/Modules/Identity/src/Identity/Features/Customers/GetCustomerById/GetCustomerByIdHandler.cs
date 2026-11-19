@@ -22,11 +22,12 @@ public static class GetCustomerByIdHandler
                 x.FirstName,
                 x.LastName,
                 x.Email,
-                x.EmailConfirmed,
+                x.EmailVerified,
                 x.PhoneNumber,
                 x.PhoneNumberConfirmed,
                 x.Address,
                 x.Status,
+                x.RewardPoints,
                 x.CreatedAt))
             .FirstOrDefaultAsync(ct);
 

@@ -14,13 +14,13 @@ internal static class IdentityErrors
         new("Identity.MerchantNotFound", "Merchant profile was not found.", ErrorType.NotFound);
 
     public static readonly Error MerchantAlreadyExists =
-        new("Identity.MerchantAlreadyExists", "This customer already has a merchant profile.", ErrorType.Conflict);
+        new("Identity.MerchantAlreadyExists", "A merchant already exists for this identity.", ErrorType.Conflict);
 
     public static readonly Error AgentNotFound =
         new("Identity.AgentNotFound", "Agent profile was not found.", ErrorType.NotFound);
 
     public static readonly Error AgentAlreadyExists =
-        new("Identity.AgentAlreadyExists", "This customer already has an agent profile.", ErrorType.Conflict);
+        new("Identity.AgentAlreadyExists", "A agent already exists for this identity.", ErrorType.Conflict);
 
     public static readonly Error CustomerNotEligible =
         new("Identity.CustomerNotEligible", "The customer is not eligible for this operation.", ErrorType.Validation);

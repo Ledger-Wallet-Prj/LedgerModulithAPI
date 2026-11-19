@@ -4,27 +4,20 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Identity.Data.ModelConfigurations;
 
-public sealed class AgentConfiguration : IEntityTypeConfiguration<Agent>
+public sealed class AgentConfiguration : UserProfileConfiguration<Agent>
 {
-    public void Configure(EntityTypeBuilder<Agent> builder)
+    public override void Configure(EntityTypeBuilder<Agent> builder)
     {
         builder.ToTable("agents");
         
-        builder.HasKey(x => x.Id);
-
-        builder.HasIndex(x => x.CustomerId).IsUnique();
-
-        builder.HasIndex(x => x.AgentTag).IsUnique();
-
+        base.Configure(builder);
+        
         builder.Property(x => x.AgentTag).HasMaxLength(50).IsRequired();
 
-        builder.Property(x => x.AgentName).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.AgentName).HasMaxLength(150).IsRequired();
 
-        builder.HasOne(x => x.Customer)
-            .WithOne(x => x.Agent)
-            .HasForeignKey<Agent>(x => x.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(x => x.Tier).HasConversion<string>().HasMaxLength(30).IsRequired();
 
-        builder.Property(x => x.Version).IsConcurrencyToken();
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
     }
 }

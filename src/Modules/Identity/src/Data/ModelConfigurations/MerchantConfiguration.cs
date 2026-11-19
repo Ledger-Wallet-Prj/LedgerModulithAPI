@@ -4,27 +4,20 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Identity.Data.ModelConfigurations;
 
-public sealed class MerchantConfiguration : IEntityTypeConfiguration<Merchant>
+public sealed class MerchantConfiguration : UserProfileConfiguration<Merchant>
 {
-    public void Configure(EntityTypeBuilder<Merchant> builder)
+    public override void Configure(EntityTypeBuilder<Merchant> builder)
     {
         builder.ToTable("merchants");
 
-        builder.HasKey(x => x.Id);
-
-        builder.HasIndex(x => x.CustomerId).IsUnique();
-
-        builder.HasIndex(x => x.PanNumber).IsUnique();
+        base.Configure(builder);
 
         builder.Property(x => x.CompanyName).HasMaxLength(200).IsRequired();
-
+        
         builder.Property(x => x.PanNumber).HasMaxLength(50).IsRequired();
+        
+        builder.Property(x => x.BusinessType).HasConversion<string>().HasMaxLength(50).IsRequired();
 
-        builder.HasOne(x => x.Customer)
-            .WithOne(x => x.Merchant)
-            .HasForeignKey<Merchant>(x => x.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.Property(x => x.Version).IsConcurrencyToken();
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
     }
 }

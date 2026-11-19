@@ -18,8 +18,9 @@
         <Folder Include="Configurations\" />
         <Folder Include="Data\Migrations\" />
         <Folder Include="Data\Seed\" />
+        <Folder Include="Identity\Constants\" />
         <Folder Include="Identity\Features\Agents\" />
-        <Folder Include="Identity\Features\Merchants\" />
+        <Folder Include="Identity\Features\Customers\CreateCustomer\Events\" />
     </ItemGroup>
 
     <ItemGroup>
