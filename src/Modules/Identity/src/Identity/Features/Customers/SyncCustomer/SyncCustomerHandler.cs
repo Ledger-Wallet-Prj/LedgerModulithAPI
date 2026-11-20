@@ -1,9 +1,11 @@
+using BuildingBlocks.Core.Events.IntegrationEvents;
 using Identity.Data;
 using Identity.Identity.Features.Shared.Events;
 using Identity.Identity.Features.Shared.Sync;
 using Identity.Identity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Wolverine.EntityFrameworkCore;
 
 namespace Identity.Identity.Features.Customers.SyncCustomer;
 
@@ -12,47 +14,51 @@ public static class SyncCustomerHandler
 {
     public static async Task Handle(
         SyncCustomerCommand command,
-        IdentityContext db,
+        IDbContextOutbox<IdentityContext> outbox,
         ILogger<SyncCustomerCommandMarker> logger,
         CancellationToken ct)
     {
-        UserEventEnvelope e = command.Event;
-        UserSnapshot snapshot = UserProfileSync.RequireSnapshot(e);
+        IdentityContext db = outbox.DbContext;
+
+        UserEventEnvelope eventEnvelope = command.Event;
+        UserSnapshot snapshot = UserProfileSync.RequireSnapshot(eventEnvelope);
 
         Customer? customer = await db.Customers
-            .FirstOrDefaultAsync(x => x.KeycloakSubject == e.Data.UserId, ct);
+            .FirstOrDefaultAsync(x => x.KeycloakSubject == eventEnvelope.Data.UserId, ct);
 
         if (customer is null)
         {
             customer = new Customer
             {
                 Id = Guid.NewGuid(),
-                KeycloakSubject = e.Data.UserId,
-                CreatedAt = e.Timestamp,
+                KeycloakSubject = eventEnvelope.Data.UserId,
+                CreatedAt = eventEnvelope.Timestamp,
                 Version = 1
             };
-            
-            UserProfileSync.Apply(customer, snapshot, e.Timestamp, e.EventId.ToString());
-            
+
+            UserProfileSync.Apply(customer, snapshot, eventEnvelope.Timestamp, eventEnvelope.EventId.ToString());
+
             db.Customers.Add(customer);
+
+            await outbox.PublishAsync(new CustomerCreated(customer.Id, eventEnvelope.Timestamp));
         }
         else
         {
-            if (UserProfileSync.IsStale(customer, e.Timestamp))
+            if (UserProfileSync.IsStale(customer, eventEnvelope.Timestamp))
             {
                 logger.LogInformation("Skipping stale {Type} event {EventId} for customer {Subject}",
-                    e.Data.Type, e.EventId, e.Data.UserId);
+                    eventEnvelope.Data.Type, eventEnvelope.EventId, eventEnvelope.Data.UserId);
                 return;
             }
 
-            UserProfileSync.Apply(customer, snapshot, e.Timestamp, e.EventId.ToString());
-            UserProfileSync.Touch(customer, e.Timestamp);
+            UserProfileSync.Apply(customer, snapshot, eventEnvelope.Timestamp, eventEnvelope.EventId.ToString());
+            UserProfileSync.Touch(customer, eventEnvelope.Timestamp);
         }
 
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Synced customer {Subject} from {Type} event {EventId}",
-            e.Data.UserId, e.Data.Type, e.EventId);
+            eventEnvelope.Data.UserId, eventEnvelope.Data.Type, eventEnvelope.EventId);
     }
 }
 

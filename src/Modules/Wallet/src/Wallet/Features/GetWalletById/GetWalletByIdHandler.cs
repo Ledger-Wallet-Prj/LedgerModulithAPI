@@ -20,15 +20,28 @@ public static class GetWalletByIdHandler
     /// when no wallet exists with the given identifier.
     /// </returns>
     public static async Task<Result<GetWalletByIdResponse>> Handle(
-        GetWalletByIdRequest request,
+        GetWalletByIdQuery query,
         IDocumentSession session,
         CancellationToken ct)
     {
-        WalletReadModel? wallet = await session.LoadAsync<WalletReadModel>(request.WalletId, ct);
-
+        WalletReadModel? wallet = await session.LoadAsync<WalletReadModel>(query.WalletId, ct);
+        
         if (wallet is null)
             return Result.Failure<GetWalletByIdResponse>(WalletErrors.NotFound);
 
-        return Result.Success(GetWalletByIdResponse.From(wallet));
+        GetWalletByIdResponse response = new(
+            Id: wallet.Id,
+            OwnerUserId: wallet.OwnerUserId,
+            Type: wallet.Type,
+            Currency: wallet.Currency,
+            Name: wallet.Name,
+            Status: wallet.Status,
+            IsDefault: wallet.IsDefault,
+            KycLevel: wallet.KycLevel,
+            Balance: wallet.Balance,
+            OpenedAt: wallet.OpenedAt
+        );
+        
+        return Result.Success(response);
     }
 }

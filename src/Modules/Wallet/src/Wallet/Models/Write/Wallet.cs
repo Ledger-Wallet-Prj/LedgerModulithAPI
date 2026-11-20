@@ -4,7 +4,6 @@ public sealed class Wallet
 {
     public Guid Id { get; set; }
     public Guid OwnerUserId { get; set; }
-    public Guid? OwnerMerchantId { get; set; }
     public WalletType Type { get; set; }
     public string Currency { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
@@ -20,7 +19,6 @@ public sealed class Wallet
     {
         Id = @walletOpened.WalletId,
         OwnerUserId = @walletOpened.OwnerUserId,
-        OwnerMerchantId = @walletOpened.OwnerMerchantId,
         Type = @walletOpened.Type,
         Currency = @walletOpened.Currency,
         Name = @walletOpened.Name,

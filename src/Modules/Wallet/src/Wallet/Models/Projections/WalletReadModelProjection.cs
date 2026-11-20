@@ -11,7 +11,6 @@ public sealed class WalletReadModelProjection : SingleStreamProjection<WalletRea
     {
         Id = @walletOpened.Data.WalletId,
         OwnerUserId = @walletOpened.Data.OwnerUserId,
-        OwnerMerchantId = @walletOpened.Data.OwnerMerchantId,
         Type = @walletOpened.Data.Type,
         Currency = @walletOpened.Data.Currency,
         Name = @walletOpened.Data.Name,

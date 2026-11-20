@@ -9,6 +9,24 @@ using Wolverine;
 
 namespace Identity.Identity.Features.Customers.GetAllCustomers;
 
+public sealed record GetAllCustomersRequest(
+    int PageNumber = 1,
+    int PageSize = 20,
+    string? SortOrder = null,
+    string? Subject = null,
+    string? Email = null,
+    string? PhoneNumber = null,
+    string? FirstName = null,
+    string? LastName = null,
+    string? Street = null,
+    string? Locality = null,
+    string? Region = null,
+    string? PostalCode = null,
+    string? Country = null,
+    CustomerStatus? Status = null,
+    decimal? MinRewardPoints = null,
+    decimal? MaxRewardPoints = null);
+
 public sealed record GetAllCustomersQuery(
     int PageNumber = 1,
     int PageSize = 20,
@@ -16,6 +34,7 @@ public sealed record GetAllCustomersQuery(
     CustomerFilters? Filters = null) : IPageRequest<CustomerFilters>;
 
 public sealed record CustomerFilters(
+    string? Subject = null,
     string? Email = null,
     string? PhoneNumber = null,
     string? FirstName = null,
@@ -31,6 +50,7 @@ public sealed record CustomerFilters(
 
 public sealed record CustomerListItem(
     Guid CustomerId,
+    string Subject,
     string FirstName,
     string LastName,
     string Email,
@@ -47,42 +67,27 @@ public sealed class GetAllCustomersEndpoint : IMinimalEndpoint
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
         IdentityRouteGroup.Map(builder).MapGet("/customers", async (
-                int? pageNumber,
-                int? pageSize,
-                string? sortOrder,
-                string? email,
-                string? phoneNumber,
-                string? firstName,
-                string? lastName,
-                string? street,
-                string? locality,
-                string? region,
-                string? postalCode,
-                string? country,
-                CustomerStatus? status,
-                decimal? minRewardPoints,
-                decimal? maxRewardPoints,
-                IMessageBus bus,
-                CancellationToken ct) =>
+                [AsParameters] GetAllCustomersRequest request, IMessageBus bus, CancellationToken ct) =>
             {
                 CustomerFilters filters = new(
-                    Email: email,
-                    PhoneNumber: phoneNumber,
-                    FirstName: firstName,
-                    LastName: lastName,
-                    Street: street,
-                    Locality: locality,
-                    Region: region,
-                    PostalCode: postalCode,
-                    Country: country,
-                    Status: status,
-                    MinRewardPoints: minRewardPoints,
-                    MaxRewardPoints: maxRewardPoints);
+                    Subject: request.Subject,
+                    Email: request.Email,
+                    PhoneNumber: request.PhoneNumber,
+                    FirstName: request.FirstName,
+                    LastName: request.LastName,
+                    Street: request.Street,
+                    Locality: request.Locality,
+                    Region: request.Region,
+                    PostalCode: request.PostalCode,
+                    Country: request.Country,
+                    Status: request.Status,
+                    MinRewardPoints: request.MinRewardPoints,
+                    MaxRewardPoints: request.MaxRewardPoints);
 
                 GetAllCustomersQuery query = new(
-                    PageNumber: pageNumber ?? 1,
-                    PageSize: pageSize ?? 20,
-                    SortOrder: sortOrder,
+                    PageNumber: request.PageNumber,
+                    PageSize: request.PageSize,
+                    SortOrder: request.SortOrder,
                     Filters: filters);
 
                 PagedResponse<CustomerListItem> response =

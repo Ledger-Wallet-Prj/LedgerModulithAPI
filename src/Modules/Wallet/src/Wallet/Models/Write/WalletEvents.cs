@@ -6,7 +6,6 @@ namespace Wallet.Wallet.Models.Write;
 public sealed record WalletOpened(
     Guid WalletId,
     Guid OwnerUserId,
-    Guid? OwnerMerchantId,
     WalletType Type,
     string Currency,
     string Name,

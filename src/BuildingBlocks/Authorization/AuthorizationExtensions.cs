@@ -13,7 +13,7 @@ public static class AuthorizationExtensions
             
             // ---------------- Customer Policies ----------------
             
-            options.AddPolicy(AppPolicies.ActiveCustomerOnly, policy => policy
+            options.AddPolicy(AppPolicies.ActiveUserOnly, policy => policy
                 .RequireRole(AppRoles.Customer, AppRoles.Agent, AppRoles.Merchant)
                 .RequireNotBlacklisted());
             

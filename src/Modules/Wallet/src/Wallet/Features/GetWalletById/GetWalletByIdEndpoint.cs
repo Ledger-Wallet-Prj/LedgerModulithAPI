@@ -12,10 +12,11 @@ namespace Wallet.Wallet.Features.GetWalletById;
 
 public sealed record GetWalletByIdRequest(Guid WalletId);
 
+public sealed record GetWalletByIdQuery(Guid WalletId);
+
 public sealed record GetWalletByIdResponse(
     Guid Id,
     Guid OwnerUserId,
-    Guid? OwnerMerchantId,
     WalletType Type,
     string Currency,
     string Name,
@@ -23,24 +24,7 @@ public sealed record GetWalletByIdResponse(
     bool IsDefault,
     int KycLevel,
     long Balance,
-    DateTimeOffset OpenedAt)
-{
-    public static GetWalletByIdResponse From(WalletReadModel wallet)
-    {
-        return new GetWalletByIdResponse(
-            Id: wallet.Id,
-            OwnerUserId: wallet.OwnerUserId,
-            OwnerMerchantId: wallet.OwnerMerchantId,
-            Type: wallet.Type,
-            Currency: wallet.Currency,
-            Name: wallet.Name,
-            Status: wallet.Status,
-            IsDefault: wallet.IsDefault,
-            KycLevel: wallet.KycLevel,
-            Balance: wallet.Balance,
-            OpenedAt: wallet.OpenedAt);
-    }
-}
+    DateTimeOffset OpenedAt);
 
 /// <summary>
 /// Maps the endpoint that returns a single wallet by its identifier.
@@ -49,16 +33,16 @@ public sealed class GetWalletByIdEndpoint : IMinimalEndpoint
 {
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
-        WalletRouteGroup.Map(builder).MapGet("/{walletId:guid}", 
-                async (Guid walletId, IMessageBus bus, CancellationToken ct) =>
-                {
-                    Result<GetWalletByIdResponse> result =
-                        await bus.InvokeAsync<Result<GetWalletByIdResponse>>(new GetWalletByIdRequest(walletId), ct);
+        WalletRouteGroup.Map(builder).MapGet("/{walletId:guid}", async (
+                [AsParameters] GetWalletByIdRequest request, IMessageBus bus, CancellationToken ct) =>
+            {
+                Result<GetWalletByIdResponse> result = await bus.InvokeAsync<Result<GetWalletByIdResponse>>(
+                    new GetWalletByIdQuery(WalletId: request.WalletId), ct);
 
-                    return result.Match(
-                        onSuccess: Results.Ok,
-                        onFailure: ErrorHttpExtensions.ToProblem);
-                })
+                return result.Match(
+                    onSuccess: Results.Ok,
+                    onFailure: ErrorHttpExtensions.ToProblem);
+            })
             .WithName("GetWalletById")
             .WithSummary("Get a wallet by ID")
             .Produces<GetWalletByIdResponse>()

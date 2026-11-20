@@ -14,6 +14,12 @@ internal static class WalletErrors
         new("Wallet.NotFound", "Wallet not found.", ErrorType.NotFound);
 
     /// <summary>
+    /// The requested wallet owner does not exist.
+    /// </summary>
+    public static readonly Error OwnerNotFound =
+        new("Wallet.OwnerNotFound", "Wallet owner not found.", ErrorType.NotFound);
+    
+    /// <summary>
     /// The wallet name is empty.
     /// </summary>
     public static readonly Error NameRequired =

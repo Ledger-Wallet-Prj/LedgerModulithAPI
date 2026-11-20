@@ -7,7 +7,6 @@ public sealed class WalletReadModel
     public Guid Id { get; set; }
     
     public Guid OwnerUserId { get; set; }
-    public Guid? OwnerMerchantId { get; set; }
     
     public WalletType Type { get; set; }
     public string Currency { get; set; } = string.Empty;

@@ -6,7 +6,7 @@ public static class AppPolicies
     public const string Authenticated = nameof(Authenticated);
     
     /// <summary>Basic account usage: browsing, recipient lookup.</summary>
-    public const string ActiveCustomerOnly = nameof(ActiveCustomerOnly);
+    public const string ActiveUserOnly = nameof(ActiveUserOnly);
  
     /// <summary>Standard P2P transfers & QR pay.</summary>
     public const string CanPerformP2P = nameof(CanPerformP2P);

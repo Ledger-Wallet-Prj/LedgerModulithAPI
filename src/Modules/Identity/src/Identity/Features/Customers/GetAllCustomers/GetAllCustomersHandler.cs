@@ -2,20 +2,23 @@ using BuildingBlocks.Core.Pagination;
 using Identity.Data;
 using Identity.Identity.Models;
 using Microsoft.EntityFrameworkCore;
+using Wolverine.Persistence;
 
 namespace Identity.Identity.Features.Customers.GetAllCustomers;
 
+[Storage(typeof(IdentityContext))]
 public static class GetAllCustomersHandler
 {
     public static async Task<PagedResponse<CustomerListItem>> Handle(
-        GetAllCustomersQuery query,
-        IdentityContext db,
-        CancellationToken ct)
+        GetAllCustomersQuery query, IdentityContext db, CancellationToken ct)
     {
         CustomerFilters filters = query.Filters ?? new CustomerFilters();
 
         IQueryable<Customer> customersQuery = db.Customers.AsNoTracking();
 
+        if (!string.IsNullOrWhiteSpace(filters.Subject))
+            customersQuery = customersQuery.Where(x => x.KeycloakSubject == filters.Subject);
+        
         // Email
         if (!string.IsNullOrWhiteSpace(filters.Email))
         {
@@ -43,7 +46,7 @@ public static class GetAllCustomersHandler
             string pattern = CreateContainsPattern(filters.LastName);
             customersQuery = customersQuery.Where(x => EF.Functions.ILike(x.LastName, pattern, "\\"));
         }
-        
+
         // Street
         if (!string.IsNullOrWhiteSpace(filters.Street))
         {
@@ -83,7 +86,7 @@ public static class GetAllCustomersHandler
                 x.Address.PostalCode != null &&
                 EF.Functions.ILike(x.Address.PostalCode, pattern, "\\"));
         }
-        
+
         // Country
         if (!string.IsNullOrWhiteSpace(filters.Country))
         {
@@ -114,6 +117,7 @@ public static class GetAllCustomersHandler
             .Take(query.PageSize)
             .Select(x => new CustomerListItem(
                 x.Id,
+                x.KeycloakSubject,
                 x.FirstName,
                 x.LastName,
                 x.Email,
@@ -139,14 +143,19 @@ public static class GetAllCustomersHandler
         {
             "firstName" => query.OrderBy(x => x.FirstName).ThenBy(x => x.Id),
             "firstName_desc" => query.OrderByDescending(x => x.FirstName).ThenBy(x => x.Id),
+            
             "lastName" => query.OrderBy(x => x.LastName).ThenBy(x => x.Id),
             "lastName_desc" => query.OrderByDescending(x => x.LastName).ThenBy(x => x.Id),
+            
             "email" => query.OrderBy(x => x.Email).ThenBy(x => x.Id),
             "email_desc" => query.OrderByDescending(x => x.Email).ThenBy(x => x.Id),
+            
             "rewardPoints" => query.OrderBy(x => x.RewardPoints).ThenBy(x => x.Id),
             "rewardPoints_desc" => query.OrderByDescending(x => x.RewardPoints).ThenBy(x => x.Id),
+            
             "createdAt" => query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id),
             "createdAt_desc" => query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id),
+            
             _ => query.OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id)
         };
     }

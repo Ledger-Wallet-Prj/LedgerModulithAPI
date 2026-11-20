@@ -31,7 +31,6 @@ public static class CreateWalletHandler
         WalletOpened walletOpened = new(
             WalletId: walletId,
             OwnerUserId: command.OwnerUserId,
-            OwnerMerchantId: null,
             Type: command.Type,
             Currency: command.Currency,
             Name: command.Name,
@@ -40,6 +39,8 @@ public static class CreateWalletHandler
 
         session.Events.StartStream<WalletAggregate>(walletId, walletOpened);
 
+        await session.SaveChangesAsync(ct);
+        
         CreateWalletResponse response = new(
             WalletId: walletId,
             OwnerUserId: command.OwnerUserId,

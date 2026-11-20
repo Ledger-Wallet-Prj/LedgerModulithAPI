@@ -24,7 +24,7 @@ public sealed class TestAuthorizationEndpoints : IMinimalEndpoint
             .RequireAuthorization(AppPolicies.Authenticated);
 
         group.MapGet("/customer", () => Results.Ok(new { message = "Active customer" }))
-            .RequireAuthorization(AppPolicies.ActiveCustomerOnly);
+            .RequireAuthorization(AppPolicies.ActiveUserOnly);
 
         group.MapGet("/p2p", () => Results.Ok(new { message = "Can perform P2P" }))
             .RequireAuthorization(AppPolicies.CanPerformP2P);
