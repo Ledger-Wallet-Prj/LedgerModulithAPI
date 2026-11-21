@@ -5,6 +5,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Wallet.Wallet.Features.Shared.Routes;
 using Wallet.Wallet.Models.Write;
@@ -39,7 +40,7 @@ public sealed class CreateWalletEndpoint : IMinimalEndpoint
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
         WalletRouteGroup.Map(builder).MapPost("", async (
-                [AsParameters] CreateWalletRequest request,
+                [FromBody] CreateWalletRequest request,
                 IValidator<CreateWalletRequest> validator,
                 IMessageBus bus,
                 CancellationToken ct) =>

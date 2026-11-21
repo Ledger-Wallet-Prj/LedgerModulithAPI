@@ -10,8 +10,6 @@ using Wolverine;
 
 namespace Wallet.Wallet.Features.GetWalletById;
 
-public sealed record GetWalletByIdRequest(Guid WalletId);
-
 public sealed record GetWalletByIdQuery(Guid WalletId);
 
 public sealed record GetWalletByIdResponse(
@@ -34,10 +32,10 @@ public sealed class GetWalletByIdEndpoint : IMinimalEndpoint
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
         WalletRouteGroup.Map(builder).MapGet("/{walletId:guid}", async (
-                [AsParameters] GetWalletByIdRequest request, IMessageBus bus, CancellationToken ct) =>
+                Guid walletId, IMessageBus bus, CancellationToken ct) =>
             {
                 Result<GetWalletByIdResponse> result = await bus.InvokeAsync<Result<GetWalletByIdResponse>>(
-                    new GetWalletByIdQuery(WalletId: request.WalletId), ct);
+                    new GetWalletByIdQuery(WalletId: walletId), ct);
 
                 return result.Match(
                     onSuccess: Results.Ok,

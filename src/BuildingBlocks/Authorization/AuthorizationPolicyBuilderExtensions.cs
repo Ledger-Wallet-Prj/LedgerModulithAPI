@@ -5,12 +5,12 @@ namespace BuildingBlocks.Authorization;
 internal static class AuthorizationPolicyBuilderExtensions
 {
     /// <summary>Requires the user to have a specific KYC level or higher.</summary>
-    internal static AuthorizationPolicyBuilder RequireKycTier(this AuthorizationPolicyBuilder builder, KycTier tier)
-        => builder.RequireClaim(AppClaimTypes.KycTier, ((int)tier).ToString());
+    // internal static AuthorizationPolicyBuilder RequireKycTier(this AuthorizationPolicyBuilder builder, KycTier tier)
+    //     => builder.RequireClaim(AppClaimTypes.KycTier, ((int)tier).ToString());
 
     /// <summary>Ensures the account is not globally banned.</summary>
-    internal static AuthorizationPolicyBuilder RequireNotBlacklisted(this AuthorizationPolicyBuilder builder)
-        => builder.RequireClaim(AppClaimTypes.IsBlacklisted, "false");
+    // internal static AuthorizationPolicyBuilder RequireNotBlacklisted(this AuthorizationPolicyBuilder builder)
+    //     => builder.RequireClaim(AppClaimTypes.IsBlacklisted, "false");
 
     /// <summary>Requires the request to come from an authenticated bound device.</summary>
     internal static AuthorizationPolicyBuilder RequireTrustedDevice(this AuthorizationPolicyBuilder builder)
@@ -19,15 +19,15 @@ internal static class AuthorizationPolicyBuilderExtensions
     // ---------------- Composite Claims ----------------
 
     /// <summary>Composite Rule: Requires an active, non-blacklisted customer with required KYC.</summary>
-    internal static AuthorizationPolicyBuilder RequireActiveCustomer(
-        this AuthorizationPolicyBuilder builder,
-        KycTier requiredKyc = KycTier.Full)
-    {
-        return builder
-            .RequireRole(AppRoles.Customer)
-            .RequireKycTier(requiredKyc)
-            .RequireNotBlacklisted();
-    }
+    // internal static AuthorizationPolicyBuilder RequireActiveCustomer(
+    //     this AuthorizationPolicyBuilder builder,
+    //     KycTier requiredKyc = KycTier.Full)
+    // {
+    //     return builder
+    //         .RequireRole(AppRoles.Customer)
+    //         .RequireKycTier(requiredKyc)
+    //         .RequireNotBlacklisted();
+    // }
 
     // ---------------- Authentication Method Reference Claims ----------------
 

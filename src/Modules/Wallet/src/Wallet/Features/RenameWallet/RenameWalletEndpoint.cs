@@ -5,13 +5,14 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Wallet.Wallet.Features.Shared.Routes;
 using Wolverine;
 
 namespace Wallet.Wallet.Features.RenameWallet;
 
-public sealed record RenameWalletRequest(Guid WalletId, string NewName);
+public sealed record RenameWalletRequest(string NewName);
 
 public sealed record RenameWalletCommand(Guid WalletId, string NewName);
 
@@ -21,8 +22,9 @@ public sealed class RenameWalletEndpoint : IMinimalEndpoint
 {
     public IEndpointRouteBuilder MapEndpoint(IEndpointRouteBuilder builder)
     {
-        WalletRouteGroup.Map(builder).MapPatch("/rename", async (
-                [AsParameters] RenameWalletRequest request,
+        WalletRouteGroup.Map(builder).MapPatch("{walletId:guid}/rename", async (
+                Guid walletId,
+                [FromBody] RenameWalletRequest request,
                 IValidator<RenameWalletRequest> validator,
                 IMessageBus bus,
                 CancellationToken ct) =>
@@ -32,7 +34,7 @@ public sealed class RenameWalletEndpoint : IMinimalEndpoint
                 if (!validationResult.IsValid)
                     return Results.ValidationProblem(validationResult.ToDictionary());
 
-                RenameWalletCommand command = new(WalletId: request.WalletId, NewName: request.NewName);
+                RenameWalletCommand command = new(WalletId: walletId, NewName: request.NewName);
 
                 Result<RenameWalletResponse> result = await bus.InvokeAsync<Result<RenameWalletResponse>>(command, ct);
 
@@ -40,7 +42,7 @@ public sealed class RenameWalletEndpoint : IMinimalEndpoint
                     onSuccess: response => Results.Created($"/api/wallets/{response.WalletId}", response),
                     onFailure: ErrorHttpExtensions.ToProblem);
             })
-            .RequireAuthorization(AppPolicies.ActiveUserOnly)
+            .RequireAuthorization(AppPolicies.Authenticated)
             .WithName("RenameWallet")
             .WithSummary("Rename a wallet")
             .Produces<RenameWalletResponse>(StatusCodes.Status201Created)
@@ -55,9 +57,6 @@ public sealed class RenameWalletRequestValidator : AbstractValidator<RenameWalle
 {
     public RenameWalletRequestValidator()
     {
-        RuleFor(x => x.WalletId).NotEmpty()
-            .WithMessage("WalletId is required");
-
         RuleFor(x => x.NewName).NotEmpty()
             .MaximumLength(100)
             .Must(name => !string.IsNullOrWhiteSpace(name))
