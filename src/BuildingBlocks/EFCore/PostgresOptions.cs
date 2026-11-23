@@ -20,5 +20,8 @@ public sealed class PostgresOptions
     public PostgresDatabaseOptions Identity { get; set; } = new();
 
     public PostgresDatabaseOptions Wallet { get; set; } = new();
+    
+    public PostgresDatabaseOptions Transaction { get; set; } = new();
+    
     public PostgresDatabaseOptions Ledger { get; set; } = new();
 }

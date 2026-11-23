@@ -8,6 +8,8 @@ using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;
 using Identity;
 using Identity.Extensions;
+using Transaction;
+using Transaction.Extensions;
 using Wallet;
 using Wallet.Extensions;
 
@@ -43,9 +45,11 @@ public static class SharedInfrastructureExtensions
             {
                 opts.AddIdentityWolverineStore(postgresOptions.Identity.ConnectionString);
                 opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
+                opts.AddTransactionWolverineStore(postgresOptions.Transaction.ConnectionString);
             },
             typeof(IdentityRoot).Assembly,
-            typeof(WalletRoot).Assembly);
+            typeof(WalletRoot).Assembly,
+            typeof(TransactionRoot).Assembly);
 
         // builder.Services.AddProblemDetails();
 

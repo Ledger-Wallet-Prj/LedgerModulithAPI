@@ -58,6 +58,25 @@ services:
     networks:
       - ledger-net
   
+  postgres_transaction_write_db:
+    image: docker.io/library/postgres:16
+    container_name: ledger-postgres-transaction
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: transaction_user
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: transaction_db
+    volumes:
+      - pgdata_wallet:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U transaction_user -d transaction_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ledger-net
+  
   postgres_messaging_db:
     image: docker.io/library/postgres:16
     container_name: ledger-postgres-messaging
@@ -80,6 +99,7 @@ services:
 volumes:
   pgdata_identity:
   pgdata_wallet:
+  pgdata_transaction:
   pgdata_messaging:
 
 networks:

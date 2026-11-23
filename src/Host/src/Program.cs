@@ -3,6 +3,7 @@ using BuildingBlocks.Web;
 
 using Identity.Extensions;
 using Wallet.Extensions;
+using Transaction.Extensions;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ builder.AddSharedInfrastructure();
 
 builder.AddIdentityModules();
 builder.AddWalletModules();
+builder.AddTransactionModules();
 
 var app = builder.Build();
 
