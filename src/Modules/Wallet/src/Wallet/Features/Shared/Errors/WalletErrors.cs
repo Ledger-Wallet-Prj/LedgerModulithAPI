@@ -32,6 +32,18 @@ internal static class WalletErrors
         new("Wallet.Inactive", "Wallet is inactive.", ErrorType.Conflict);
 
     /// <summary>
+    /// The wallet is closed and cannot accept operations.
+    /// </summary>
+    public static readonly Error Closed = 
+        new("Wallet.Closed", "A closed wallet cannot be modified.");
+
+    /// <summary>
+    /// The wallet is not renamable.
+    /// </summary>
+    public static readonly Error NotRenamable =
+        new("Wallet.NotRenamable", "This wallet type cannot be renamed.");
+        
+    /// <summary>
     /// The amount of a deposit, withdrawal or transfer is zero or negative.
     /// </summary>
     public static readonly Error InvalidAmount =

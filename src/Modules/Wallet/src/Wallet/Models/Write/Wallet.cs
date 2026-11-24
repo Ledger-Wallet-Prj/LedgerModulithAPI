@@ -13,6 +13,9 @@ public sealed class Wallet
 
     public long Balance { get; set; } // ledger balance
     
+    public DateTimeOffset OpenedAt { get; set; }
+    public int Version { get; set; }
+    
     
     // Aggregates
     public static Wallet Create(WalletOpened @walletOpened) => new()
@@ -23,7 +26,8 @@ public sealed class Wallet
         Currency = @walletOpened.Currency,
         Name = @walletOpened.Name,
         IsDefault = @walletOpened.IsDefault,
-        Status = WalletStatus.Active
+        Status = WalletStatus.Active,
+        OpenedAt = @walletOpened.OpenedAt
     };
 
     
