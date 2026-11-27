@@ -1,6 +1,5 @@
 using System.Reflection;
 using BuildingBlocks.EFCore;
-using BuildingBlocks.Web;
 using Microsoft.EntityFrameworkCore;
 
 namespace Transaction.Data;
@@ -8,13 +7,8 @@ namespace Transaction.Data;
 /// <summary>
 /// EF Core database context for the Transaction module.
 /// </summary>
-public sealed class TransactionContext : AppDbContextBase
+public sealed class TransactionContext(DbContextOptions<TransactionContext> options) : AppDbContextBase(options)
 {
-    public TransactionContext(DbContextOptions<TransactionContext> options, ICurrentUserProvider? currentUserProvider = null) 
-        : base(options, currentUserProvider)
-    {
-    }
-    
     // public DbSet<TransactionEntity> Transaction => Set<TransactionEntity>();
     
     /// <summary>

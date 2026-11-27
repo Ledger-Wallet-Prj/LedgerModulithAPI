@@ -2,7 +2,7 @@ using Host.Extensions;
 using BuildingBlocks.Web;
 
 using Identity.Extensions;
-using Wallet.Extensions;
+using LedgerWallet.Extensions;
 using Transaction.Extensions;
 
 

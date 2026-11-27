@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using BuildingBlocks.Authorization;
+using BuildingBlocks.Core.Security;
 using BuildingBlocks.EFCore;
 using BuildingBlocks.Jwt;
 using BuildingBlocks.Messaging;
@@ -8,10 +9,11 @@ using BuildingBlocks.OpenApi;
 using BuildingBlocks.Web;
 using Identity;
 using Identity.Extensions;
+using LedgerWallet;
+using LedgerWallet.Extensions;
 using Transaction;
 using Transaction.Extensions;
-using Wallet;
-using Wallet.Extensions;
+using Wolverine.Http;
 
 namespace Host.Extensions;
 
@@ -28,12 +30,16 @@ public static class SharedInfrastructureExtensions
         builder.Services.AddJwtAuthentication(builder.Configuration);
         builder.Services.AddAuthorizationPolicies();
 
-        builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
         // builder.Services.AddTransient<AuthHeaderHandler>();
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddAspnetOpenApi();
         builder.Services.AddHttpContextAccessor();
+
+        builder.Services.AddWolverineHttp();
+
+        builder.Services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
+        builder.Services.AddScoped<IUserIdResolver, UserIdResolver>();
 
         builder.Services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -63,6 +69,15 @@ public static class SharedInfrastructureExtensions
         app.MapGet("/", x => x.Response.WriteAsync(FiggleFonts.Doom.Render(appOptions.Name)));
 
         if (app.Environment.IsDevelopment()) app.UseAspnetOpenApi();
+
+        app.MapWolverineEndpoints(http =>
+        {
+            // Global prefix for all Wolverine.HTTP endpoints
+            http.RoutePrefix("api");
+            
+            // Prefix by namespace
+            http.RoutePrefix("api/wallets", forEndpointsInNamespace: "LedgerWallet.LedgerWallet.Features");
+        });
 
         return app;
     }

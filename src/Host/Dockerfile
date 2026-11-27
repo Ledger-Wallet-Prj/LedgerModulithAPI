@@ -15,7 +15,8 @@ COPY ["LedgerAPI.slnx", "."]
 COPY ["src/Host/src/Host.csproj", "src/Host/src/"]
 COPY ["src/BuildingBlocks/BuildingBlocks.csproj", "src/BuildingBlocks/"]
 COPY ["src/Modules/Identity/src/Identity.csproj", "src/Modules/Identity/src/"]
-COPY ["src/Modules/Wallet/src/Wallet.csproj", "src/Modules/Wallet/src/"]
+COPY ["src/Modules/LedgerWallet/src/LedgerWallet.csproj", "src/Modules/LedgerWallet/src/"]
+COPY ["src/Modules/Transaction/src/Transaction.csproj", "src/Modules/Transaction/src/"]
 
 RUN dotnet restore "src/Host/src/Host.csproj"
 

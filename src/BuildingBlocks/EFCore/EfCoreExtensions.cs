@@ -28,6 +28,7 @@ public static class EfCoreExtensions
             {
                 nameof(PostgresOptions.Identity) => postgresOptions.Identity,
                 nameof(PostgresOptions.Wallet) => postgresOptions.Wallet,
+                nameof(PostgresOptions.Transaction) => postgresOptions.Transaction,
                 _ => throw new ArgumentException($"PostgreSQL database '{databaseName}' is not configured.")
             };
         
@@ -35,19 +36,6 @@ public static class EfCoreExtensions
             throw new ArgumentException($"Connection string for '{databaseName}' was not found.");
         
         services.AddValidateOptions<PostgresOptions>();
-        
-        // services.AddDbContext<TContext>(options =>
-        //     {
-        //         options.UseNpgsql(
-        //                 databaseOptions.ConnectionString,
-        //                 dbOptions => dbOptions.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)
-        //             )
-        //             .UseSnakeCaseNamingConvention();
-        //         
-        //         // Ignore EF warning when migrations are intentionally pending.
-        //         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
-        //     }
-        // );
         
         services.AddDbContextWithWolverineIntegration<TContext>(options =>
         {

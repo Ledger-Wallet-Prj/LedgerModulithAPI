@@ -11,16 +11,12 @@
     <Folder Name="/src/Modules/Identity/src/">
         <Project Path="src/Modules/Identity/src/Identity.csproj" />
     </Folder>
-    <Folder Name="/src/Modules/Ledger/" />
-    <Folder Name="/src/Modules/Ledger/src/">
-        <Project Path="src/Modules/Ledger/src/Ledger.csproj" />
+    <Folder Name="/src/Modules/LedgerWallet/" />
+    <Folder Name="/src/Modules/LedgerWallet/src/">
+        <Project Path="src/Modules/LedgerWallet/src/LedgerWallet.csproj" />
     </Folder>
     <Folder Name="/src/Modules/Transaction/" />
     <Folder Name="/src/Modules/Transaction/src/">
         <Project Path="src/Modules/Transaction/src/Transaction.csproj" />
-    </Folder>
-    <Folder Name="/src/Modules/Wallet/" />
-    <Folder Name="/src/Modules/Wallet/src/">
-        <Project Path="src/Modules/Wallet/src/Wallet.csproj" />
     </Folder>
 </Solution>
