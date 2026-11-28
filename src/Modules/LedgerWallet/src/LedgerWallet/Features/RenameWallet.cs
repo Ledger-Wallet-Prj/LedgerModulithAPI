@@ -47,6 +47,7 @@ public static class RenameWalletEndpoint
     }
     
     [Tags("Wallets")]
+    [EndpointSummary("Get wallet by Id")]
     [Authorize(Policy = AppPolicies.Authenticated)]
     [MartenStore(typeof(IWalletStore))]
     [WolverinePatch("/{walletId}/rename")]

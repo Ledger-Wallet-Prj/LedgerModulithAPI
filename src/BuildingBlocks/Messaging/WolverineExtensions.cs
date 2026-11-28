@@ -10,6 +10,7 @@ using Npgsql;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
+using Wolverine.FluentValidation;
 using Wolverine.Postgresql;
 
 namespace BuildingBlocks.Messaging;
@@ -56,6 +57,8 @@ public static class WolverineExtensions
             // Automatically provisions Wolverine database resources and schemas
             // for the configured message stores when the application starts.
             opts.Services.AddResourceSetupOnStartup();
+            
+            opts.UseFluentValidation(RegistrationBehavior.ExplicitRegistration);
         });
 
         return builder;

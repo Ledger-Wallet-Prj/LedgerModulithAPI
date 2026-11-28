@@ -14,6 +14,7 @@ using LedgerWallet.Extensions;
 using Transaction;
 using Transaction.Extensions;
 using Wolverine.Http;
+using Wolverine.Http.FluentValidation;
 
 namespace Host.Extensions;
 
@@ -72,6 +73,10 @@ public static class SharedInfrastructureExtensions
 
         app.MapWolverineEndpoints(http =>
         {
+            http.RejectUnparseableQueryValues = true;
+            
+            http.UseFluentValidationProblemDetailMiddleware();
+
             // Global prefix for all Wolverine.HTTP endpoints
             http.RoutePrefix("api");
             

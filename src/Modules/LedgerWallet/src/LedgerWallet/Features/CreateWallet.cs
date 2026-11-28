@@ -14,6 +14,8 @@ public static class CreateWalletEndpoint
 {
     public sealed record CreateWalletCommand(WalletType Type, string Currency, string Name);
 
+    [Tags("Wallets")]
+    [EndpointSummary("Create a new wallet")]
     [Authorize(Policy = AppPolicies.Authenticated)]
     [MartenStore(typeof(IWalletStore))]
     [WolverinePost("")]

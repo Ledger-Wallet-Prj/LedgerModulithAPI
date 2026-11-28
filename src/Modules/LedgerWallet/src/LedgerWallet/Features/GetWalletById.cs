@@ -26,6 +26,8 @@ public static class GetWalletEndpoint
         return WolverineContinue.NoProblems;
     }
 
+    [Tags("Wallets")]
+    [EndpointSummary("Get wallet by Id")]
     [Authorize(Policy = AppPolicies.Authenticated)]
     [MartenStore(typeof(IWalletStore))]
     [WolverineGet("/{walletId}")]
