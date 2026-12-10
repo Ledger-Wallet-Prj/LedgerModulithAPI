@@ -53,11 +53,16 @@ public sealed class PaymentTransaction
     
     public void Apply(RefundIssued @refundIssued)
     {
-        RefundTransactionId = @refundIssued.RefundTransactionId;
         RefundedAmount = @refundIssued.Amount;
         RefundedAt = @refundIssued.At;
     }
 
+    public void Apply(TransactionRequiresManualReview @review)
+    {
+        Status = TransactionStatus.ManualReview;
+        FailureReason = @review.Reason;
+    }
+    
     public void Apply(TransactionReversed _) => Status = TransactionStatus.Reversed;
     public void Apply(TransactionExpired _) => Status = TransactionStatus.Expired;
 }

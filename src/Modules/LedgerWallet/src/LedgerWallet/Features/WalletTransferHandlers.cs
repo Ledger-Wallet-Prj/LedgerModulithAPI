@@ -10,8 +10,8 @@ public static class WalletTransferHandlers
 {
     //* Step 1: Debit the sender wallet.
     /// <summary>
-    /// Debits the sender wallet after validating in order: wallet existence, idempotency for <c>TransactionId</c>,
-    /// ownership by the requesting user, active status, matching currency, and sufficient balance.
+    /// Debits the sender wallet after validating in order: wallet existence, request shape, ownership, currency,
+    /// idempotency for <c>TransactionId</c>, fence (cancelled by reconciliation), active status and sufficient balance.
     /// </summary>
     public static (Events, OutgoingMessages) Handle(
         DebitSenderWallet command,
@@ -57,6 +57,10 @@ public static class WalletTransferHandlers
         if (wallet.DebitedTransactions.Contains(command.TransactionId))
             return (new Events(), Reply(new SenderWalletDebited(command.SagaId))); // duplicate
 
+        // The saga gave up on this debit and was told it was never applied. It must never apply now.
+        if (wallet.CancelledDebits.Contains(command.TransactionId))
+            return DebitFailed(command, "OPERATION_CANCELLED", "Debit was cancelled by reconciliation.");
+
         if (!wallet.IsActive)
             return DebitFailed(command, "SENDER_WALLET_NOT_ACTIVE", $"Sender wallet is {wallet.Status}.");
 
@@ -79,7 +83,7 @@ public static class WalletTransferHandlers
     //* Step 2: Credit the receiver wallet.
     /// <summary>
     /// Credits the receiver wallet after validating wallet existence, idempotency for <c>TransactionId</c>,
-    /// active status, and matching currency. A failure triggers a sender refund in the saga.
+    /// fence, active status, and matching currency. A failure triggers a sender refund in the saga.
     /// </summary>
     public static (Events, OutgoingMessages) Handle(
         CreditReceiverWallet command,
@@ -95,8 +99,8 @@ public static class WalletTransferHandlers
         if (command.ReceiverWalletId == command.SenderWalletId)
             return CreditFailed(command, "SELF_TRANSFER_NOT_ALLOWED", "Sender and receiver wallets must be different.");
 
-        if (command.Amount <= 0)
-            return CreditFailed(command, "INVALID_AMOUNT", "Credit amount must be greater than zero.");
+        if (command.Amount <= 0 || decimal.Round(command.Amount, 2) != command.Amount)
+            return CreditFailed(command, "INVALID_AMOUNT", "Invalid credit amount.");
 
         if (!string.Equals(wallet.Currency, command.Currency, StringComparison.OrdinalIgnoreCase))
             return CreditFailed(command, "CURRENCY_MISMATCH", "Currency does not match the receiver wallet.");
@@ -113,12 +117,16 @@ public static class WalletTransferHandlers
             return (new Events(), Reply(new ReceiverWalletCredited(command.SagaId)));
         }
 
+        // The saga gave up on this credit and refunded the sender. It must never apply now.
+        if (wallet.CancelledCredits.Contains(command.TransactionId))
+            return CreditFailed(command, "OPERATION_CANCELLED", "Credit was cancelled by reconciliation.");
+
         if (!wallet.IsActive)
             return CreditFailed(command, "RECEIVER_WALLET_NOT_ACTIVE", $"Receiver wallet is {wallet.Status}.");
 
         if (wallet.Balance > decimal.MaxValue - command.Amount)
             return CreditFailed(command, "BALANCE_OVERFLOW", "Receiver balance limit exceeded.");
-        
+
         Events events =
         [
             new WalletCredited(
@@ -134,45 +142,99 @@ public static class WalletTransferHandlers
 
     //* Refund the sender wallet.
     /// <summary>
-    /// Refunds the sender wallet only if a debit for the transaction was applied and not yet refunded;
-    /// no-ops otherwise. Fire-and-forget compensation with no reply.
+    /// Refunds the sender wallet only if a debit for the transaction was applied and not yet refunded.
+    /// Always answers: <c>SenderWalletRefunded</c> (also when already refunded) or <c>SenderWalletRefundFailed</c>.
     /// </summary>
-    public static Events Handle(
+    public static (Events, OutgoingMessages) Handle(
         RefundSenderWallet command,
         [WriteAggregate(nameof(RefundSenderWallet.SenderWalletId), Required = false)]
         Wallet? wallet)
     {
-        Events events = [];
-
         if (wallet is null)
-            return events;
+            return RefundFailed(command, "WALLET_NOT_FOUND", "Sender wallet not found.");
 
         if (command.TransactionId == Guid.Empty || command.Amount <= 0)
-            return events;
+            return RefundFailed(command, "INVALID_REQUEST", "Invalid refund request.");
 
         if (!wallet.DebitedAmounts.TryGetValue(command.TransactionId, out decimal originalDebit))
-            return events;
+            return RefundFailed(command, "DEBIT_NOT_FOUND", "No applied debit exists for this transaction.");
 
         if (originalDebit != command.Amount)
-            return events;
+            return RefundFailed(command, "AMOUNT_MISMATCH", "Refund amount differs from the original debit.");
 
         if (!string.Equals(wallet.Currency, command.Currency, StringComparison.OrdinalIgnoreCase))
-            return events;
+            return RefundFailed(command, "CURRENCY_MISMATCH", "Currency does not match the sender wallet.");
 
         if (wallet.RefundedTransactions.Contains(command.TransactionId))
-            return events;
+            return (new Events(), Reply(Refunded(command, wallet))); // duplicate
 
-        events.Add(new WalletDebitRefunded(
-            WalletId: wallet.Id,
-            TransactionId: command.TransactionId,
-            Amount: command.Amount,
-            Reason: command.Reason,
-            RefundedAt: command.RefundedAt));
+        Events events =
+        [
+            new WalletDebitRefunded(
+                WalletId: wallet.Id,
+                TransactionId: command.TransactionId,
+                Amount: command.Amount,
+                Reason: command.Reason,
+                RefundedAt: command.RefundedAt)
+        ];
 
-        return events;
+        return (events, Reply(Refunded(command, wallet)));
+    }
+
+    //* Reconciliation: report what happened, and fence what did not.
+    /// <summary>
+    /// Answers whether a debit/credit/refund was applied. When a debit or credit was NOT applied, the wallet records
+    /// a <c>WalletOperationCancelled</c> fence in the same commit as the <c>NotFound</c> answer, so a command still in
+    /// flight is rejected later. The answer is therefore definitive.
+    /// </summary>
+    public static (Events, OutgoingMessages) Handle(
+        GetWalletOperationStatus query,
+        [WriteAggregate(nameof(GetWalletOperationStatus.WalletId), Required = false)]
+        Wallet? wallet)
+    {
+        if (wallet is null)
+            return (new Events(), Reply(Status(query, WalletOperationStatus.NotFound, "WALLET_NOT_FOUND")));
+
+        return query.Operation switch
+        {
+            WalletOperationKind.Debit =>
+                Resolve(query, wallet, wallet.DebitedTransactions, wallet.CancelledDebits),
+            WalletOperationKind.Credit =>
+                Resolve(query, wallet, wallet.CreditedTransactions, wallet.CancelledCredits),
+            WalletOperationKind.Refund =>
+                (new Events(), Reply(Status(query,
+                    wallet.RefundedTransactions.Contains(query.TransactionId)
+                        ? WalletOperationStatus.Applied
+                        : WalletOperationStatus.Unknown))),
+            _ => (new Events(), Reply(Status(query, WalletOperationStatus.Unknown)))
+        };
     }
 
     // --- helpers ---------------------------------------------------------------
+
+    private static (Events, OutgoingMessages) Resolve(
+        GetWalletOperationStatus query, Wallet wallet, HashSet<Guid> applied, HashSet<Guid> cancelled)
+    {
+        if (applied.Contains(query.TransactionId))
+            return (new Events(), Reply(Status(query, WalletOperationStatus.Applied)));
+
+        if (cancelled.Contains(query.TransactionId))
+            return (new Events(), Reply(Status(query, WalletOperationStatus.NotFound, "OPERATION_CANCELLED")));
+
+        Events fence =
+        [
+            new WalletOperationCancelled(wallet.Id, query.TransactionId, query.Operation, DateTimeOffset.UtcNow)
+        ];
+
+        return (fence, Reply(Status(query, WalletOperationStatus.NotFound, "OPERATION_CANCELLED")));
+    }
+
+    private static WalletOperationStatusResult Status(
+        GetWalletOperationStatus query, WalletOperationStatus status, string? reasonCode = null) =>
+        new(query.SagaId, query.TransactionId, query.WalletId, query.Operation, status, reasonCode);
+
+    private static SenderWalletRefunded Refunded(RefundSenderWallet command, Wallet wallet) =>
+        new(command.SagaId, command.TransactionId, wallet.Id, command.Amount, command.Currency);
 
     private static OutgoingMessages Reply(object message) => [message];
 
@@ -181,4 +243,8 @@ public static class WalletTransferHandlers
 
     private static (Events, OutgoingMessages) CreditFailed(CreditReceiverWallet command, string code, string reason) =>
         (new Events(), Reply(new ReceiverCreditFailed(command.SagaId, code, reason)));
+
+    private static (Events, OutgoingMessages) RefundFailed(RefundSenderWallet command, string code, string reason) =>
+        (new Events(), Reply(new SenderWalletRefundFailed(
+            command.SagaId, command.TransactionId, command.SenderWalletId, code, reason)));
 }

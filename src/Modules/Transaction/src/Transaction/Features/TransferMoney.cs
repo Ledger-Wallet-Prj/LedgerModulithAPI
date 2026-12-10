@@ -1,6 +1,9 @@
 using BuildingBlocks.Core.Security;
+using Marten;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Transaction.Transaction.Exceptions;
 using Transaction.Transaction.Models.Write;
 using Wolverine.Http;
 using Wolverine.Marten;
@@ -47,9 +50,49 @@ public static class TransferMoney
 
         return WolverineContinue.NoProblems;
     }
+    
+    /// <summary>
+    /// Replay protection: a retry with the same Idempotency-Key returns the original transaction (200)
+    /// or 409 if the body differs. A truly concurrent duplicate is caught by the stream-id collision
+    /// (see <see cref="IdempotencyConflictExceptionHandler"/>).
+    /// </summary>
+    public static async Task<IResult> BeforeAsync(
+        TransferMoneyCommand command,
+        ICurrentUserProvider currentUser,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        IDocumentSession session,
+        CancellationToken ct)
+    {
+        string? key = NormalizeKey(idempotencyKey);
+        if (key is null)
+            return WolverineContinue.Result();
+
+        Guid userId = await currentUser.GetCurrentUserIdAsync(ct)
+                      ?? throw new UnauthorizedAccessException("User not authorized");
+
+        Guid transactionId = TransactionIds.FromIdempotencyKey(userId, key);
+
+        PaymentTransaction? existing = await session.Events.AggregateStreamAsync<PaymentTransaction>(transactionId, token: ct);
+        if (existing is null)
+            return WolverineContinue.Result();
+
+        bool sameRequest =
+            existing.SenderWalletId == command.SenderWalletId &&
+            existing.ReceiverWalletId == command.ReceiverWalletId &&
+            existing.Amount == command.Amount &&
+            string.Equals(existing.Currency, command.Currency.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        if (!sameRequest)
+            return Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Idempotency key reused",
+                detail: "This Idempotency-Key was already used with a different request.");
+
+        return Results.Ok(new { transactionId, location = $"/api/transactions/{transactionId}" });
+    }
 
     [WolverinePost("/p2p-transfer")]
-    [MartenStore(typeof(ITransactionStore))]
+    [Authorize]
     public static async Task<(CreationResponse, IStartStream, StartTransaction)> Post(
         TransferMoneyCommand command,
         ICurrentUserProvider currentUser,
@@ -98,6 +141,8 @@ public static class TransferMoney
         return (new CreationResponse($"/api/transactions/{transactionId}"), startTransaction, startSaga);
     }
 
+    private static string? NormalizeKey(string? key) => string.IsNullOrWhiteSpace(key) ? null : key.Trim();
+    
     private static ProblemDetails Problem(string detail) => new()
     {
         Status = StatusCodes.Status400BadRequest,

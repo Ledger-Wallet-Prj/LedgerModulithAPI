@@ -46,6 +46,12 @@ public sealed class TransactionReadProjection : SingleStreamProjection<Transacti
         model.RefundedAmount = @refundIssued.Amount;
         model.RefundedAt = @refundIssued.At;
     }
+    
+    public static void Apply(TransactionRequiresManualReview @review, TransactionReadModel model)
+    {
+        model.Status = TransactionStatus.ManualReview;
+        model.FailureReason = @review.Reason;
+    }
 
     public static void Apply(TransactionReversed _, TransactionReadModel model) =>
         model.Status = TransactionStatus.Reversed;

@@ -29,7 +29,9 @@ public enum TransferStage
     ReconcilingDebit,
     ReconcilingCredit,
 
-    AwaitingRefund
+    AwaitingRefund,
+    
+    ManualReview
 }
 
 /// <summary>
@@ -48,27 +50,29 @@ public enum TransferStage
 [MartenStore(typeof(ITransactionStore))]
 public class TransferMoneySaga : Saga
 {
-    public Guid Id { get; init; }
-    private Guid TransactionId { get; init; }
+    public const int MaxReconciliationAttempts = 10;
+    public const int MaxRefundAttempts = 5;
+    
+    public Guid Id { get; set; }
+    public Guid TransactionId { get; set; }
 
-    private Guid SenderWalletId { get; init; }
-    private Guid ReceiverWalletId { get; init; }
-    private Guid SenderUserId { get; init; }
+    public Guid SenderWalletId { get; set; }
+    public Guid ReceiverWalletId { get; set; }
+    public Guid SenderUserId { get; set; }
 
-    private decimal Amount { get; init; }
-    private string Currency { get; init; } = string.Empty;
-    private string Note { get; init; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public string Note { get; set; } = string.Empty;
 
-    private TransferStage Stage { get; set; }
+    public TransferStage Stage { get; set; }
 
-    private bool TimedOut { get; set; }
+    public bool TimedOut { get; set; }
 
-    private string FailureCode { get; set; } = string.Empty;
-    private string FailureReason { get; set; } = string.Empty;
+    public string FailureCode { get; set; } = string.Empty;
+    public string FailureReason { get; set; } = string.Empty;
 
-    private int ReconciliationAttempts { get; set; }
-    private int RefundAttempts { get; set; }
-
+    public int ReconciliationAttempts { get; set; }
+    public int RefundAttempts { get; set; }
 
     /// <summary>
     /// Start saga, debit sender wallet and schedules the timeout.
@@ -141,7 +145,7 @@ public class TransferMoneySaga : Saga
             // The timeout fired while the debit was in flight and the debit then landed.
             // Do not continue: give the money back and expire the transaction.
             SetFailure("TRANSACTION_TIMEOUT", "Transaction timed out while waiting for debit.");
-            return RequestRefund();
+            return RequestRefund(session, logger);
         }
 
         Stage = TransferStage.AwaitingCredit;
@@ -158,7 +162,7 @@ public class TransferMoneySaga : Saga
                 Note,
                 DateTimeOffset.UtcNow),
 
-            new TransactionTimeout(Id)
+            // new TransactionTimeout(Id)
         ];
     }
 
@@ -218,51 +222,55 @@ public class TransferMoneySaga : Saga
         SetFailure(failure.ReasonCode, failure.Reason);
 
         // Sender was debited. Do not finish the saga until refund confirmation is received.
-        return RequestRefund();
+        return RequestRefund(session, logger);
     }
 
     // ------------------------------------------------------------
     // TIMEOUT AND RECONCILIATION
     // ------------------------------------------------------------
 
-    // Timeout condition.
-    // Deleting the saga right away would be unsafe: a wallet command may still be running,
-    // if the debit landed after we gave up, the sender would lose money with no credit nothing left to refund them.
-    // So we only flag the saga. The reply to the in-flight operation then ends the saga as expired, refunding the sender if needed.
-    public OutgoingMessages Handle(TransactionTimeout timeout, ILogger<TransferMoneySaga> logger)
+    // Deleting the saga on timeout would be unsafe: a wallet command may still be running. So we only flag the saga
+    // and ask the wallet what happened. For debit/credit the wallet fences the transaction when it answers NotFound,
+    // so a command still in flight can never be applied after the saga has given up on it.
+    // This handler is the only place the timer is re-armed (one chain per saga).p
+    public OutgoingMessages Handle(TransactionTimeout timeout, IDocumentSession session, ILogger<TransferMoneySaga> logger)
     {
         TimedOut = true;
 
         logger.LogWarning("Transaction timeout for saga {SagaId}, stage {Stage}", Id, Stage);
+        
+        OutgoingMessages result = Reconcile(session, logger);
 
-        return Reconcile();
+        if (!IsCompleted())
+            result.Add(new TransactionTimeout(Id));
+
+        return result;
     }
 
-    private OutgoingMessages Reconcile()
+    private OutgoingMessages Reconcile(IDocumentSession session, ILogger<TransferMoneySaga> logger)
     {
-        ReconciliationAttempts++;
-
         switch (Stage)
         {
             case TransferStage.AwaitingDebit:
             case TransferStage.ReconcilingDebit:
+                if (++ReconciliationAttempts > MaxReconciliationAttempts)
+                    return EscalateToManualReview(session, logger, "Sender debit outcome could not be established.");
+
                 Stage = TransferStage.ReconcilingDebit;
-                return
-                [
-                    new GetWalletOperationStatus(Id, TransactionId, SenderWalletId, WalletOperationKind.Debit),
-                    new TransactionTimeout(Id)
-                ];
+                return [new GetWalletOperationStatus(Id, TransactionId, SenderWalletId, WalletOperationKind.Debit)];
+
             case TransferStage.AwaitingCredit:
             case TransferStage.ReconcilingCredit:
+                if (++ReconciliationAttempts > MaxReconciliationAttempts)
+                    return EscalateToManualReview(session, logger, "Receiver credit outcome could not be established.");
+
                 Stage = TransferStage.ReconcilingCredit;
-                return
-                [
-                    new GetWalletOperationStatus(Id, TransactionId, ReceiverWalletId, WalletOperationKind.Credit),
-                    new TransactionTimeout(Id)
-                ];
+                return [new GetWalletOperationStatus(Id, TransactionId, ReceiverWalletId, WalletOperationKind.Credit)];
+
             case TransferStage.AwaitingRefund:
                 // Retry the same idempotent refund operation.
-                return RequestRefund();
+                return RequestRefund(session, logger);
+
             default:
                 return None();
         }
@@ -275,8 +283,9 @@ public class TransferMoneySaga : Saga
 
         if (result.Status == WalletOperationStatus.Unknown)
         {
+            // Do not re-query here (that would hot-loop); the next timer tick asks again.
             logger.LogWarning("Wallet operation outcome still unknown for {TransactionId}", TransactionId);
-            return Reconcile();
+            return None();
         }
 
         if (Stage == TransferStage.ReconcilingDebit && result.Operation == WalletOperationKind.Debit)
@@ -285,7 +294,7 @@ public class TransferMoneySaga : Saga
             {
                 case WalletOperationStatus.Applied:
                     SetFailure("TRANSACTION_TIMEOUT", "Transaction timed out after sender debit.");
-                    return RequestRefund();
+                    return RequestRefund(session, logger);
                 case WalletOperationStatus.NotFound:
                 case WalletOperationStatus.Rejected:
                     AppendExpiredOrFailed(session, "TRANSACTION_TIMEOUT", "Transaction expired before sender debit.");
@@ -305,7 +314,7 @@ public class TransferMoneySaga : Saga
                 case WalletOperationStatus.NotFound:
                 case WalletOperationStatus.Rejected:
                     SetFailure("RECEIVER_CREDIT_NOT_COMPLETED", "Receiver credit was not applied.");
-                    return RequestRefund();
+                    return RequestRefund(session, logger);
             }
         }
 
@@ -316,8 +325,11 @@ public class TransferMoneySaga : Saga
     // REFUND / COMPENSATION
     // ------------------------------------------------------------
 
-    private OutgoingMessages RequestRefund()
+    private OutgoingMessages RequestRefund(IDocumentSession session, ILogger<TransferMoneySaga> logger)
     {
+        if (RefundAttempts >= MaxRefundAttempts)
+            return EscalateToManualReview(session, logger, "Sender refund could not be completed.");
+
         Stage = TransferStage.AwaitingRefund;
         RefundAttempts++;
 
@@ -330,9 +342,7 @@ public class TransferMoneySaga : Saga
                 Amount,
                 Currency,
                 FailureReason,
-                DateTimeOffset.UtcNow),
-
-            new TransactionTimeout(Id)
+                DateTimeOffset.UtcNow)
         ];
     }
 
@@ -362,15 +372,45 @@ public class TransferMoneySaga : Saga
         // Do not complete the saga. Reconciliation/timeout will retry.
         // return RequestRefund();
         
-        // Keep the saga alive. The timeout handler will retry later.
-        return [ new TransactionTimeout(Id) ];
+        // Keep the saga alive; the next timer tick retries (bounded by MaxRefundAttempts).
+        return None();
     }
+
+    
+    // ------------------------------------------------------------
+    // LATE MESSAGES (saga already completed and deleted)
+    // ------------------------------------------------------------
+
+    public static void NotFound(TransactionTimeout message) { }
+
+    public static void NotFound(SenderWalletDebited message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(SenderDebitFailed message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(ReceiverWalletCredited message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(ReceiverCreditFailed message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(WalletOperationStatusResult message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(SenderWalletRefunded message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+    public static void NotFound(SenderWalletRefundFailed message, ILogger<TransferMoneySaga> logger) => Late(logger, message);
+
+    private static void Late(ILogger<TransferMoneySaga> logger, object message) =>
+        logger.LogWarning("Ignoring late {MessageType}: transfer saga already completed", message.GetType().Name);
 
 
     // ------------------------------------------------------------
     // HELPERS
     // ------------------------------------------------------------
 
+    private OutgoingMessages EscalateToManualReview(IDocumentSession session, ILogger<TransferMoneySaga> logger, string reason)
+    {
+        logger.LogError("Transaction {TransactionId} needs manual review: {Reason}", TransactionId, reason);
+
+        Stage = TransferStage.ManualReview;
+        session.Events.Append(TransactionId,
+            new TransactionRequiresManualReview(TransactionId, reason, DateTimeOffset.UtcNow));
+
+        MarkCompleted();
+        return None();
+    }
+    
     private void SetFailure(string code, string reason)
     {
         FailureCode = code;

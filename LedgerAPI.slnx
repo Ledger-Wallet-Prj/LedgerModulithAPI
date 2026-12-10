@@ -15,6 +15,10 @@
     <Folder Name="/src/Modules/LedgerWallet/src/">
         <Project Path="src/Modules/LedgerWallet/src/LedgerWallet.csproj" />
     </Folder>
+    <Folder Name="/src/Modules/Tests/" />
+    <Folder Name="/src/Modules/Tests/src/">
+        <Project Path="src/Modules/Tests/src/Tests.csproj" />
+    </Folder>
     <Folder Name="/src/Modules/Transaction/" />
     <Folder Name="/src/Modules/Transaction/src/">
         <Project Path="src/Modules/Transaction/src/Transaction.csproj" />

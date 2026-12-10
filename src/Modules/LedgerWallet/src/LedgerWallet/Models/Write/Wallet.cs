@@ -1,3 +1,5 @@
+using BuildingBlocks.Core.Events.SagaContracts;
+
 namespace LedgerWallet.LedgerWallet.Models.Write;
 
 public sealed class Wallet
@@ -19,6 +21,10 @@ public sealed class Wallet
     public HashSet<Guid> RefundedTransactions { get; set; } = new();
     public Dictionary<Guid, decimal> DebitedAmounts { get; set; } = new();
     public Dictionary<Guid, decimal> CreditedAmounts { get; set; } = new();
+    
+    // Fences: reconciliation told a saga "this operation never happened", so it must never be applied later.
+    public HashSet<Guid> CancelledDebits { get; set; } = new();
+    public HashSet<Guid> CancelledCredits { get; set; } = new();
     
     public DateTimeOffset OpenedAt { get; set; }
     public int Version { get; set; }
@@ -69,6 +75,19 @@ public sealed class Wallet
     {
         Balance += @walletDebitRefunded.Amount;
         RefundedTransactions.Add(@walletDebitRefunded.TransactionId);
+    }
+    
+    public void Apply(WalletOperationCancelled @cancelled)
+    {
+        switch (@cancelled.Kind)
+        {
+            case WalletOperationKind.Debit:
+                CancelledDebits.Add(@cancelled.TransactionId);
+                break;
+            case WalletOperationKind.Credit:
+                CancelledCredits.Add(@cancelled.TransactionId);
+                break;
+        }
     }
  
     public bool IsClosed => Status == WalletStatus.Closed;

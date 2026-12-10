@@ -1,10 +1,11 @@
+using LedgerWallet.LedgerWallet.Models.Write;
 using Marten;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Transaction.Transaction.Features;
 
-namespace Transaction.Transaction.Tests;
+namespace Tests.IntegrationTests;
 
 internal static class TestHelpers
 {
@@ -21,20 +22,19 @@ internal static class TestHelpers
             {
                 object[] arr => arr,
                 IEnumerable<object> e => e,
-                _ => new[] { a }
+                _ => [a!]!
             })
-            .Where(a => a is not null)
-            .Cast<object>()
+            .Where(_ => true)
             .ToList();
 
     public static IEnumerable<T> AppendedEvents<T>(this IDocumentSession session) => session.Appended().OfType<T>();
 
-    public static Wallet OpenWallet(Guid owner, decimal balance, string currency = "USD") =>
-        Wallet.Create(new WalletOpened(
+    public static LedgerWallet.LedgerWallet.Models.Write.Wallet OpenWallet(Guid owner, decimal balance, string currency = "USD") =>
+        LedgerWallet.LedgerWallet.Models.Write.Wallet.Create(new WalletOpened(
             Guid.NewGuid(), owner, WalletType.Personal, currency, "Main", true, balance, DateTimeOffset.UtcNow));
 
     /// <summary>Applies handler output to the wallet aggregate, like Marten would on the next load.</summary>
-    public static void ApplyAll(this Wallet wallet, IEnumerable<object> events)
+    public static void ApplyAll(this LedgerWallet.LedgerWallet.Models.Write.Wallet wallet, IEnumerable<object> events)
     {
         foreach (object e in events)
         {

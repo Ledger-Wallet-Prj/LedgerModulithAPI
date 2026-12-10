@@ -1,3 +1,5 @@
+using BuildingBlocks.Core.Events.SagaContracts;
+
 namespace LedgerWallet.LedgerWallet.Models.Write;
 
 // Stream key: Guid WalletId
@@ -39,6 +41,14 @@ public sealed record WalletDebitRefunded(
     decimal Amount,
     string Reason,
     DateTimeOffset RefundedAt);
+
+// Fence written when reconciliation reports a debit/credit as NotFound: a late command for this transaction is rejected.
+// Register this event with the wallet store's event types if you register them explicitly.
+public sealed record WalletOperationCancelled(
+    Guid WalletId,
+    Guid TransactionId,
+    WalletOperationKind Kind,
+    DateTimeOffset At);
 
 // lifecycle / compliance
 public sealed record WalletFrozen(Guid WalletId, string Reason, Guid? ByUserId, DateTimeOffset At);
