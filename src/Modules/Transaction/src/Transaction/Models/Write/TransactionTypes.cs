@@ -20,5 +20,6 @@ public enum TransactionStatus
     Completed,
     Failed,
     Reversed,
-    Expired
+    Expired,
+    RefundPending
 }

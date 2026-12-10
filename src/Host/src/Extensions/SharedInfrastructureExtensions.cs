@@ -82,6 +82,7 @@ public static class SharedInfrastructureExtensions
             
             // Prefix by namespace
             http.RoutePrefix("api/wallets", forEndpointsInNamespace: "LedgerWallet.LedgerWallet.Features");
+            http.RoutePrefix("api/transactions", forEndpointsInNamespace: "Transaction.Transaction.Features");
         });
 
         return app;

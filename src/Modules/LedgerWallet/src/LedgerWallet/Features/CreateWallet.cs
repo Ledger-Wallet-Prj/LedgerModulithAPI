@@ -39,6 +39,7 @@ public static class CreateWalletEndpoint
             Currency: command.Currency,
             Name: command.Name.Trim(),
             IsDefault: false,
+            Balance: 0,
             OpenedAt: DateTimeOffset.UtcNow);
 
         IStartStream start = MartenOps.StartStream<Wallet>(walletId, opened);

@@ -12,21 +12,21 @@ public sealed class TransactionReadProjection : SingleStreamProjection<Transacti
         Id = @transactionInitiated.Data.TransactionId,
         Type = @transactionInitiated.Data.Type,
         Status = TransactionStatus.Initiated,
-        SourceWalletId = @transactionInitiated.Data.SourceWalletId,
-        DestinationWalletId = @transactionInitiated.Data.DestinationWalletId,
-        InitiatorUserId = @transactionInitiated.Data.InitiatorUserId,
+        SenderWalletId = @transactionInitiated.Data.SenderWalletId,
+        ReceiverWalletId = @transactionInitiated.Data.ReceiverWalletId,
+        SenderUserId = @transactionInitiated.Data.SenderUserId,
         Amount = @transactionInitiated.Data.Amount,
-        ServiceFee = @transactionInitiated.Data.ServiceFee,
         Currency = @transactionInitiated.Data.Currency,
+        Note = @transactionInitiated.Data.Note,
         IdempotencyKey = @transactionInitiated.Data.IdempotencyKey,
         CreatedAt = @transactionInitiated.Data.At
     };
 
-    public static void Apply(SourceFundsReserved _, TransactionReadModel model) =>
-        model.Status = TransactionStatus.Reserved;
+    // public static void Apply(SourceFundsReserved _, TransactionReadModel model) =>
+    //     model.Status = TransactionStatus.Reserved;
 
-    public static void Apply(DestinationCredited _, TransactionReadModel model) =>
-        model.Status = TransactionStatus.Credited;
+    // public static void Apply(DestinationCredited _, TransactionReadModel model) =>
+    //     model.Status = TransactionStatus.Credited;
 
     public static void Apply(TransactionCompleted @transactionCompleted, TransactionReadModel model)
     {
@@ -39,9 +39,17 @@ public sealed class TransactionReadProjection : SingleStreamProjection<Transacti
         model.Status = TransactionStatus.Failed;
         model.FailureReason = @transactionFailed.Reason;
     }
+    
+    public static void Apply(RefundIssued @refundIssued,  TransactionReadModel model)
+    {
+        model.RefundTransactionId = @refundIssued.TransactionId;
+        model.RefundedAmount = @refundIssued.Amount;
+        model.RefundedAt = @refundIssued.At;
+    }
 
     public static void Apply(TransactionReversed _, TransactionReadModel model) =>
         model.Status = TransactionStatus.Reversed;
 
-    public void Apply(TransactionExpired _, TransactionReadModel model) => model.Status = TransactionStatus.Expired;
+    public static void Apply(TransactionExpired _, TransactionReadModel model) =>
+        model.Status = TransactionStatus.Expired;
 }

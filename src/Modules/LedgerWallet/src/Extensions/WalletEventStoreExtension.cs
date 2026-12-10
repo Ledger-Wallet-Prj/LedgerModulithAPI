@@ -31,10 +31,12 @@ public static class WalletEventStoreExtension
                 options.Events.AddEventType<WalletSetAsDefault>();
                 options.Events.AddEventType<WalletCredited>();
                 options.Events.AddEventType<WalletDebited>();
+                options.Events.AddEventType<WalletDebitRefunded>();
                 options.Events.AddEventType<WalletFrozen>();
                 options.Events.AddEventType<WalletUnfrozen>();
                 options.Events.AddEventType<WalletClosed>();
                 options.Events.AddEventType<WalletLimitPolicyChanged>();
+                
 
                 // WRITE SIDE: persisted aggregate snapshot, updated in the same transaction as append.
                 // FetchForWriting then loads one document (+ any newer events) instead of replaying the whole stream.

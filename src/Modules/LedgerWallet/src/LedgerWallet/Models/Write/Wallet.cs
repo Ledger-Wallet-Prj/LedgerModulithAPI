@@ -11,7 +11,14 @@ public sealed class Wallet
     public bool IsDefault { get; set; }
     public int KycLevel { get; set; }
 
-    public long Balance { get; set; } // ledger balance
+    public decimal Balance { get; set; } // ledger balance
+    
+    // todo: add to dedicated operation ledger or durable idempotency records
+    public HashSet<Guid> DebitedTransactions { get; set; } = new();
+    public HashSet<Guid> CreditedTransactions { get; set; } = new();
+    public HashSet<Guid> RefundedTransactions { get; set; } = new();
+    public Dictionary<Guid, decimal> DebitedAmounts { get; set; } = new();
+    public Dictionary<Guid, decimal> CreditedAmounts { get; set; } = new();
     
     public DateTimeOffset OpenedAt { get; set; }
     public int Version { get; set; }
@@ -26,6 +33,7 @@ public sealed class Wallet
         Currency = @walletOpened.Currency,
         Name = @walletOpened.Name,
         IsDefault = @walletOpened.IsDefault,
+        Balance = @walletOpened.Balance,
         Status = WalletStatus.Active,
         OpenedAt = @walletOpened.OpenedAt
     };
@@ -40,10 +48,31 @@ public sealed class Wallet
     public void Apply(WalletClosed _) => Status = WalletStatus.Closed;
     public void Apply(WalletLimitPolicyChanged @event) => KycLevel = @event.KycLevel;
     
-    public void Apply(WalletCredited @walletCredited) => Balance = @walletCredited.BalanceAfter;
-    public void Apply(WalletDebited @walletDebited) => Balance = @walletDebited.BalanceAfter;
+    
+    public void Apply(WalletCredited @walletCredited)
+    {
+        Balance += @walletCredited.Amount;
+        
+        CreditedTransactions.Add(@walletCredited.TransactionId);
+        CreditedAmounts[@walletCredited.TransactionId] = @walletCredited.Amount;
+    }
+
+    public void Apply(WalletDebited @walletDebited)
+    {
+        Balance -= @walletDebited.Amount;
+
+        DebitedTransactions.Add(@walletDebited.TransactionId);
+        DebitedAmounts[@walletDebited.TransactionId] = @walletDebited.Amount;
+    }
+
+    public void Apply(WalletDebitRefunded @walletDebitRefunded)
+    {
+        Balance += @walletDebitRefunded.Amount;
+        RefundedTransactions.Add(@walletDebitRefunded.TransactionId);
+    }
  
     public bool IsClosed => Status == WalletStatus.Closed;
+    public bool IsActive => Status == WalletStatus.Active;
     public bool IsUserRenamable => Type is WalletType.Personal or WalletType.Savings or WalletType.Business;
     public bool IsOwnedBy(Guid userId) => OwnerUserId == userId;
 }

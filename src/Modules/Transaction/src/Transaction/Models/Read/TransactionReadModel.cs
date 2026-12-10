@@ -8,16 +8,13 @@ public sealed class TransactionReadModel
     public TransactionType Type { get; set; }
     public TransactionStatus Status { get; set; }
     
-    public Guid SourceWalletId { get; set; }
-    public Guid DestinationWalletId { get; set; }
-    public Guid InitiatorUserId { get; set; }
+    public Guid SenderWalletId { get; set; }
+    public Guid ReceiverWalletId { get; set; }
+    public Guid SenderUserId { get; set; }
     
     public decimal Amount { get; set; }
-    public decimal ServiceFee { get; set; }
     public string Currency { get; set; } = null!;
-
-    public Guid? OutletId { get; set; }
-
+    
     public string IdempotencyKey { get; set; } = null!;
     
     public string? Note { get; set; }
@@ -25,4 +22,8 @@ public sealed class TransactionReadModel
     
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
+    
+    public Guid? RefundTransactionId { get; set; }
+    public decimal RefundedAmount { get; set; }
+    public DateTimeOffset? RefundedAt { get; set; }
 }

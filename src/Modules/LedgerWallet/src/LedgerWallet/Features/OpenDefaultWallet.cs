@@ -39,6 +39,7 @@ public static class OpenDefaultWalletHandler
             Currency: WalletCurrency.NPR,
             Name: name,
             IsDefault: true,
+            Balance: 0,
             OpenedAt: openedAt);
 
         await using IDocumentSession session = store.LightweightSession();

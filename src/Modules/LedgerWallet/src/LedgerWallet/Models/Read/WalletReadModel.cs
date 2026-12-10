@@ -16,7 +16,7 @@ public sealed class WalletReadModel
     public bool IsDefault { get; set; }
     public int KycLevel { get; set; }
     
-    public long Balance { get; set; } // ledger balance
+    public decimal Balance { get; set; }
     
     public DateTimeOffset OpenedAt { get; set; }
 }

@@ -10,6 +10,7 @@ public sealed record WalletOpened(
     string Currency,
     string Name,
     bool IsDefault,
+    decimal Balance,
     DateTimeOffset OpenedAt);
 
 public sealed record WalletRenamed(Guid WalletId, string NewName);
@@ -19,24 +20,25 @@ public sealed record WalletSetAsDefault(Guid WalletId);
 // money in
 public sealed record WalletCredited(
     Guid WalletId,
+    Guid SenderWalletId,
     Guid TransactionId,
-    Guid LegId,
-    long Amount,
-    Guid? CounterpartyWalletId,
-    string Reason,
-    long BalanceAfter,
+    decimal Amount,
     DateTimeOffset CreditedAt);
 
 // money out
 public sealed record WalletDebited(
     Guid WalletId,
+    Guid ReceiverWalletId,
     Guid TransactionId,
-    Guid LegId,
-    long Amount,
-    Guid? CounterpartyWalletId,
-    string Reason,
-    long BalanceAfter,
+    decimal Amount,
     DateTimeOffset DebitedAt);
+
+public sealed record WalletDebitRefunded(
+    Guid WalletId,
+    Guid TransactionId,
+    decimal Amount,
+    string Reason,
+    DateTimeOffset RefundedAt);
 
 // lifecycle / compliance
 public sealed record WalletFrozen(Guid WalletId, string Reason, Guid? ByUserId, DateTimeOffset At);
