@@ -92,9 +92,11 @@ public static class TransferMoney
         return Results.Ok(new { transactionId, location = $"/api/transactions/{transactionId}" });
     }
 
+    [Tags("Transaction")]
+    [EndpointSummary("Transfer fund from one wallet to another wallet")]
     [WolverinePost("/p2p-transfer")]
     [Authorize]
-    public static async Task<(CreationResponse, IStartStream, StartTransaction)> Post(
+    public static async Task<(AcceptResponse, IStartStream, StartTransaction)> Post(
         TransferMoneyCommand command,
         ICurrentUserProvider currentUser,
         [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
@@ -144,7 +146,7 @@ public static class TransferMoney
         
         logger.LogTrace("Saga {SagaId} started", startSaga.SagaId);
 
-        return (new CreationResponse($"/api/transactions/{transactionId}"), startTransaction, startSaga);
+        return (new AcceptResponse($"/api/transactions/{transactionId}"), startTransaction, startSaga);
     }
 
     private static string? NormalizeKey(string? key) => string.IsNullOrWhiteSpace(key) ? null : key.Trim();
