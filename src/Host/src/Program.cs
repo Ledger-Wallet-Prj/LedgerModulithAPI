@@ -22,6 +22,7 @@ app.UseAuthorization();
 
 app.UseIdentityModules();
 app.UseWalletModules();
+app.UseTransactionModules();
 
 app.UserSharedInfrastructure();
 app.MapMinimalEndpoints();

@@ -47,7 +47,6 @@ public enum TransferStage
 ///   <item><description><c>TransactionTimeout</c> &#8594; sets <c>TimedOut</c>; waits for the in-flight reply before completing or refunding</description></item>
 /// </list>
 /// </summary>
-[MartenStore(typeof(ITransactionStore))]
 public class TransferMoneySaga : Saga
 {
     public const int MaxReconciliationAttempts = 10;

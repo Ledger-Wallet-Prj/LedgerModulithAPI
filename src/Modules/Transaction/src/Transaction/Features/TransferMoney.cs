@@ -3,6 +3,7 @@ using Marten;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Transaction.Transaction.Exceptions;
 using Transaction.Transaction.Models.Write;
 using Wolverine.Http;
@@ -97,6 +98,7 @@ public static class TransferMoney
         TransferMoneyCommand command,
         ICurrentUserProvider currentUser,
         [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        ILogger<TransferMoneyCommand> logger,
         CancellationToken ct)
     {
         Guid userId = await currentUser.GetCurrentUserIdAsync(ct)
@@ -127,6 +129,8 @@ public static class TransferMoney
             At: DateTime.UtcNow);
 
         IStartStream startTransaction = MartenOps.StartStream<PaymentTransaction>(transactionId, transaction);
+        
+        logger.LogTrace("Transaction {TransactionId} started", transactionId);
 
         StartTransaction startSaga = new(
             SagaId: Guid.NewGuid(),
@@ -137,6 +141,8 @@ public static class TransferMoney
             Amount: command.Amount,
             Currency: transaction.Currency,
             Note: command.Note);
+        
+        logger.LogTrace("Saga {SagaId} started", startSaga.SagaId);
 
         return (new CreationResponse($"/api/transactions/{transactionId}"), startTransaction, startSaga);
     }

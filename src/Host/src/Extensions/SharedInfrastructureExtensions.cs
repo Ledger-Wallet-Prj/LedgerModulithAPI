@@ -13,6 +13,8 @@ using LedgerWallet;
 using LedgerWallet.Extensions;
 using Transaction;
 using Transaction.Extensions;
+using Transaction.Transaction;
+using Transaction.Transaction.Features;
 using Wolverine.Http;
 using Wolverine.Http.FluentValidation;
 
@@ -53,6 +55,7 @@ public static class SharedInfrastructureExtensions
                 opts.AddIdentityWolverineStore(postgresOptions.Identity.ConnectionString);
                 opts.AddWalletWolverineStore(postgresOptions.Wallet.ConnectionString);
                 opts.AddTransactionWolverineStore(postgresOptions.Transaction.ConnectionString);
+                opts.Policies.UseAncillaryStorageFromAssemblyContaining<TransferMoneySaga>(typeof(ITransactionStore));
             },
             typeof(IdentityRoot).Assembly,
             typeof(WalletRoot).Assembly,

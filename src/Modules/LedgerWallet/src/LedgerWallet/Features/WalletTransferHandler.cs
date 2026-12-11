@@ -1,12 +1,14 @@
 using BuildingBlocks.Core.Events.SagaContracts;
 using LedgerWallet.LedgerWallet.Models.Write;
 using Wolverine;
+using Wolverine.Attributes;
 using Wolverine.Marten;
 
 namespace LedgerWallet.LedgerWallet.Features;
 
+[WolverineHandler]
 [MartenStore(typeof(IWalletStore))]
-public static class WalletTransferHandlers
+public static class WalletTransferHandler
 {
     //* Step 1: Debit the sender wallet.
     /// <summary>

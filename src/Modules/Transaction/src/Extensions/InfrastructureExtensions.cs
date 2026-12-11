@@ -18,4 +18,11 @@ public static class InfrastructureExtensions
 
         return builder;
     }
+    
+    public static WebApplication UseTransactionModules(this WebApplication app)
+    {
+        app.UseMigration<TransactionContext>();
+
+        return app;
+    }
 }
